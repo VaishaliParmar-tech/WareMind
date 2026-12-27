@@ -1,2 +1,2 @@
-# WareMind
-Inventory and warehouse management web app with stock ledger, transfers, purchase and sales orders, stock counts and role-based access. Built with React, FastAPI and PostgreSQL
+# Documentation
+Start with NEXT_STEPS.md and DEVELOPMENT_PROGRESS.md, then DECISIONS.md. Keep these files matching the code.
