@@ -5,7 +5,6 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider, useAuth } from './features/auth'
 import { Feedback } from './features/feedback'
-import { Moments } from './features/moments'
 import AppLayout from './layouts/AppLayout'
 import Account from './pages/Account'
 import AuthPage from './pages/AuthPage'
@@ -36,7 +35,6 @@ createRoot(document.getElementById('root')).render(
     <QueryClientProvider client={client}>
       <BrowserRouter><AuthProvider><App /></AuthProvider></BrowserRouter>
       <Feedback />
-      <Moments />
     </QueryClientProvider>
   </StrictMode>,
 )

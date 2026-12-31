@@ -20,6 +20,27 @@ notifications, CSV reports, history with reversal, activity log, dashboard.
 
 First steps in the app: add a warehouse, then locations, then products, then receive stock.
 
+## Run it on Windows 10 or 11
+Install Python 3.11+ (tick "Add to PATH"), Node.js LTS and PostgreSQL 16. In "SQL Shell (psql)":
+
+    create user waremind password 'waremind' createdb;
+    create database waremind owner waremind;
+
+First time only, in Command Prompt inside the project folder:
+
+    cd backend
+    python -m venv .venv
+    .venv\Scripts\pip install -r requirements.txt
+    copy .env.example .env
+    python -c "import secrets; print(secrets.token_urlsafe(48))"
+    notepad .env          (paste that text after SECRET_KEY= and save)
+    .venv\Scripts\alembic upgrade head
+    cd ..\frontend
+    npm ci
+
+Every time: one window `cd backend` then `.venv\Scripts\python -m uvicorn app.main:app --reload`,
+a second window `cd frontend` then `npm run dev`. Open http://localhost:5173
+
 ## Tests
     bash scripts/check.sh
 

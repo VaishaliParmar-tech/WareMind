@@ -41,8 +41,8 @@ export default function Sidebar({ pages, customise }) {
                     const Icon = p.icon
                     return (
                       <NavLink key={p.path} to={p.path} end title={compact ? p.label : undefined} onClick={() => setOpen(false)} className={({ isActive }) =>
-                        `group ${item} transition ${isActive ? 'bg-signal font-semibold text-on-signal' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}>
-                        <Icon size={18} className="transition group-hover:translate-x-0.5 group-hover:scale-110" aria-hidden="true" /><span className={label}>{p.label}</span>
+                        `${item} transition-colors ${isActive ? 'bg-white/10 font-semibold text-white shadow-[inset_3px_0_0_var(--color-signal)] [&>svg]:text-signal' : 'text-white/80 hover:bg-white/5 hover:text-white'}`}>
+                        <Icon size={18} aria-hidden="true" /><span className={label}>{p.label}</span>
                       </NavLink>
                     )
                   })}

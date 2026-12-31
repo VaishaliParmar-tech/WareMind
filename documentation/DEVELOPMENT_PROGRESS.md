@@ -31,8 +31,7 @@
 - [x] Prices on purchase and sales orders, order totals, value of goods sent, prices in reports
 - [x] Forgot password with a one-time recovery code (migration 0007)
 
-- [x] Warehouse animations: login conveyor and scanner, loading dock on Dashboard, forklift or truck after saving
-  stock, truck on transfers in transit; can be switched off in Customise menu (components/scenes.*, features/moments.jsx)
+- [x] Truck, forklift and conveyor animations removed at the owner's request (31 Dec); do not add them back
 
 ## Remaining (not AI)
 - [ ] GitHub Actions (owner: later)
@@ -65,3 +64,5 @@ Forecasting, Stock Detective, What-if Simulator, camera audit, documents, chatbo
 - [x] Light and dark mode; menu groups fold; Overview renamed to Dashboard
 - [x] Refined design system: teal and gold tokens, status badges, consistent borders and shadows
 - [x] Warehouse phase 1: correct free capacity, consistent low stock and location counts, warehouse names in lists
+- [x] Design round 1 (Hallmark): flat theme in tokens.css, new Dashboard order, warehouse space drawn to scale
+- [ ] Design round 2: remaining pages and login

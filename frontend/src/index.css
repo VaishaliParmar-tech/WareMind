@@ -1,49 +1,18 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * nav: kept side menu · signature: the warehouse space map · states: loading, empty, error, full */
 @import "tailwindcss";
 @import "@fontsource/barlow/400.css";
 @import "@fontsource/barlow/500.css";
 @import "@fontsource/barlow/600.css";
 @import "@fontsource/barlow-semi-condensed/600.css";
-
-/* The design system. Colours live here only: components use the token names, never hex values. */
-@theme {
-  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-  --font-head: "Barlow Semi Condensed", "Barlow", sans-serif;
-  /* brand */
-  --color-side: #064e4a;        /* deep teal: menu and primary elements */
-  --color-deep: #0b3f3d;        /* dark teal: dashboard cards and form titles */
-  --color-signal: #f5b800;      /* golden yellow: actions and highlights */
-  --color-on-signal: #0b2e2c;
-  /* surfaces and text */
-  --color-paper: #f5f7f6;
-  --color-card: #ffffff;
-  --color-tint: #e6f2f0;
-  --color-rule: #e0e7e5;        /* card and row borders */
-  --color-line: #84979a;        /* borders of things you can click or type in */
-  --color-ink: #102a29;
-  --color-muted: #5a6980;       /* slate grey, a shade darker than #64748b to stay readable on off-white */
-  --color-heading: var(--color-side);
-  /* states: `-solid` sits behind white text */
-  --color-in: #0f7a45;
-  --color-warn: #8a4b00;
-  --color-out: #b42318;
-  --color-in-solid: #0f6b3d;
-  --color-out-solid: #b42318;
-  --shadow-card: 0 1px 2px rgb(11 63 61 / 0.06), 0 4px 14px rgb(11 63 61 / 0.07);
-}
-:root[data-theme="ocean"] { --color-side: #153b6b; --color-deep: #102f57; --color-signal: #35d6c8; --color-tint: #e6eefb; --color-paper: #f4f6fa; --color-rule: #dde4f0; }
-:root[data-theme="berry"] { --color-side: #4b2154; --color-deep: #3b1943; --color-signal: #ff9466; --color-tint: #f5eaf4; --color-paper: #f8f5f8; --color-rule: #e9dfe8; }
-/* Dark mode comes after the themes so it wins: themes keep their side and accent colours. */
-:root[data-mode="dark"] {
-  color-scheme: dark;
-  --color-ink: #e6efed; --color-paper: #0b1615; --color-card: #122321; --color-rule: #24403c; --color-line: #5d7774;
-  --color-muted: #9eb0ba; --color-tint: #1a3532; --color-heading: #d3ebe7; --color-in: #55cc93; --color-warn: #f5c451; --color-out: #ff8a7e;
-}
+@import "./tokens.css";
 
 @layer base {
   body { @apply bg-paper text-ink text-[15px] leading-normal; }
-  h1, h2 { @apply font-head font-semibold; }
-  h1 { @apply text-3xl; }
-  h2 { @apply text-xl; }
+  h1, h2 { @apply font-head font-semibold; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+  h1 { @apply text-[2rem] leading-tight; }
+  h2 { @apply text-xl leading-snug; }
+  html, body { overflow-x: clip; }
   :focus-visible { outline: 3px solid var(--color-signal); outline-offset: 2px; }
   button { cursor: pointer; }
   button:disabled { cursor: default; }
@@ -52,28 +21,39 @@
 @layer components {
   /* buttons: gold for the main action, outlined for the rest, red for danger */
   .btn, .btn-light { @apply inline-flex items-center justify-center gap-2 rounded-lg transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none; }
-  .btn { @apply bg-signal px-4 py-2 font-semibold text-on-signal shadow-sm hover:brightness-105 hover:shadow-md disabled:hover:brightness-100; }
+  .btn { @apply bg-signal px-4 py-2 font-semibold text-on-signal hover:brightness-105 disabled:hover:brightness-100; }
+  .btn:active, .btn-light:active { translate: 0 1px; }
   .btn-light { @apply border border-line/70 bg-card px-3 py-1.5 text-sm font-medium hover:border-heading hover:bg-tint; }
   .btn-danger { @apply bg-out-solid text-white; }
   .link { @apply font-medium underline underline-offset-4 decoration-signal decoration-2 hover:text-heading; }
   .input { @apply w-full rounded-lg border border-line/70 bg-card px-3 py-2 transition hover:border-line focus:border-heading disabled:cursor-not-allowed disabled:bg-paper disabled:text-muted; }
   /* surfaces */
-  .box, .panel, .tile { @apply rounded-xl border border-rule bg-card shadow-card; }
+  .box, .panel { @apply rounded-xl border border-rule bg-card; }
   .box { @apply overflow-hidden; }
   .panel { @apply mb-5 w-full space-y-4 p-4 sm:p-5; }
-  /* Every form starts with the same coloured title band. */
-  .panel > h2:first-child, .panel-head { @apply -mx-4 -mt-4 flex items-center justify-between gap-3 rounded-t-[11px] border-b-2 border-signal bg-deep px-4 py-3 text-white sm:-mx-5 sm:-mt-5 sm:px-5; }
-  .panel-head .btn-light { @apply border-0 text-ink; }
+  /* Every form starts with the same plain title row. */
+  .panel > h2:first-child, .panel-head { @apply -mx-4 -mt-4 flex items-center justify-between gap-3 border-b border-rule px-4 py-3 text-heading sm:-mx-5 sm:-mt-5 sm:px-5; }
+  /* a strip of figures: one surface, divided by hairlines */
+  .strip { @apply mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-rule lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]; }
+  .figure { @apply bg-card px-4 py-3 text-left; }
+  .figure > b { @apply block font-head text-3xl font-semibold leading-tight text-heading tabular-nums; }
+  .figure > span { @apply text-sm text-muted; }
+  .figure:is(a, button):hover { @apply bg-tint; }
+  .figure:is(a, button):focus-visible { outline-offset: -3px; }
+  .figure[aria-pressed="true"] { @apply bg-tint; box-shadow: inset 0 -3px var(--color-signal); }
+  /* one warehouse is one sheet; what sits inside it has no box of its own */
+  .sheet { @apply mb-6 overflow-hidden rounded-xl border border-rule bg-card; }
+  .sheet .box { @apply rounded-none border-0 border-t; }
+  .sheet .panel { @apply mb-0 rounded-none border-0 border-t bg-paper; }
   /* tables */
   .register { @apply w-full bg-card text-left; }
-  .register th { @apply border-b-2 border-signal/70 bg-tint px-3 py-2.5 text-sm font-semibold text-heading; }
+  .register th { @apply border-b border-line/60 px-3 py-2 text-sm font-medium text-muted; }
   .register td { @apply border-b border-rule px-3 py-2.5 align-middle; }
   .register tbody tr:last-child td { @apply border-b-0; }
-  .register tbody tr:hover { @apply bg-tint/60; }
+  .register tbody tr:hover { @apply bg-tint/50; }
   .register .num { @apply text-right tabular-nums whitespace-nowrap; }
-  /* status labels: the dot and the words carry the meaning, not colour alone */
+  /* status labels: the words carry the meaning, not colour alone */
   .badge { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap; }
-  .badge::before { content: ""; @apply size-1.5 rounded-full bg-current; }
   .badge-done { @apply bg-in/10 text-in; }
   .badge-wait { @apply bg-signal/20 text-warn; }
   .badge-bad { @apply bg-out/10 text-out; }
@@ -96,26 +76,14 @@
   .btn, .btn-light, .input { min-height: 44px; }
   .btn-light { min-width: 44px; }
   .input { font-size: 16px; }
-  .link, main a:not(.btn, .btn-light) { display: inline-flex; align-items: center; min-height: 40px; }
+  .link, main a:not(.btn, .btn-light, .figure) { display: inline-flex; align-items: center; min-height: 40px; }
   header button { min-height: 40px; }
 }
 
-/* Motion: things arrive once, and respond when touched. */
-.page-in { animation: page-in 0.35s ease-out both; }
-.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+/* Motion: only to show that something changed. */
+.page-in { animation: page-in 0.22s ease-out both; }
 .pop { animation: pop 0.18s ease-out both; transform-origin: top right; }
-.grow-bar { animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transform-origin: bottom; }
-.grow-bar-x { animation: grow-x 0.8s ease-out backwards; transform-origin: left; }
-.register tbody tr { animation: page-in 0.4s ease-out backwards; }
-.register tbody tr:nth-child(2) { animation-delay: 40ms; }
-.register tbody tr:nth-child(3) { animation-delay: 80ms; }
-.register tbody tr:nth-child(4) { animation-delay: 120ms; }
-.register tbody tr:nth-child(n+5) { animation-delay: 160ms; }
-.drop-in { animation: drop-in 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes page-in { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.95); } }
-@keyframes grow { from { transform: scaleY(0); } }
-@keyframes grow-x { from { transform: scaleX(0); } }
-@keyframes drop-in { from { transform: translateY(-60px); opacity: 0; } }
+:root[data-motion="off"] *, :root[data-motion="off"] *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

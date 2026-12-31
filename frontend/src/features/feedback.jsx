@@ -45,7 +45,7 @@ export function Feedback() {
         {toasts.map((t) => {
           const Icon = t.tone === 'error' ? XCircle : CheckCircle2
           return (
-            <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={`rise flex w-full items-start gap-3 rounded-lg p-4 text-white shadow-xl sm:w-96 ${t.tone === 'error' ? 'bg-out-solid' : 'bg-in-solid'}`}>
+            <div key={t.id} role={t.tone === 'error' ? 'alert' : 'status'} className={`page-in flex w-full items-start gap-3 rounded-lg p-4 text-white shadow-xl sm:w-96 ${t.tone === 'error' ? 'bg-out-solid' : 'bg-in-solid'}`}>
               <Icon size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="flex-1 font-medium">{t.message}</p>
               <button type="button" aria-label="Dismiss message" onClick={() => dismiss(t.id)}><X size={18} /></button>

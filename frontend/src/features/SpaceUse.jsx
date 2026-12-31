@@ -19,7 +19,7 @@ export function Used({ used, size, location }) {
   const can = useAuth().can('stock.move')
   if (size == null) return qty(used)
   return (
-    <span className="inline-block min-w-24 text-right">
+    <span className="inline-block min-w-28 text-right">
       {qty(used)}
       <Bar used={used} size={size} />
       {used > size && (

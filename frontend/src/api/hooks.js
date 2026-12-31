@@ -1,7 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from '../features/feedback'
-import { celebrate } from '../features/moments'
 import { api, newKey } from './client'
 
 /** Cached GET. Same key on two pages = one request. */
@@ -28,7 +27,6 @@ export function usePost(onDone) {
     onError: (error, { notify }) => notify && toast(error.message, 'error'),
     onSuccess: (data, { path, method, message }) => {
       toast(message ?? (method === 'DELETE' ? 'Deleted.' : method === 'PATCH' ? 'Changes saved.' : 'Saved.'))
-      celebrate(path)
       last.current = { sent: '', key: '' }
       // First, so that a new sign-in token is in place before any list is fetched again.
       onDone?.(data)

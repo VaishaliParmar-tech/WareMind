@@ -1,5 +1,6 @@
 import { money, qty } from '../components/ui'
-import { Bar, round } from './SpaceUse'
+import SpaceMap from './SpaceMap'
+import { round } from './SpaceUse'
 
 /** What a new location could take: only the empty part of the main location. */
 function spare(locations, used) {
@@ -16,7 +17,7 @@ function Capacity({ capacity, taken, locations, used }) {
         <span><b>{qty(taken)}</b> of {qty(size)} used ({size > 0 ? Math.round((taken / size) * 100) : 0}%)</span>
         <span>{qty(round(Math.max(0, size - taken)))} free</span>
       </p>
-      <Bar used={taken} size={size} />
+      <div className="mt-2"><SpaceMap locations={locations} used={used} /></div>
       <p className="mt-1 text-sm text-muted">A new location can take up to {qty(spare(locations, used))}.</p>
     </div>
   )
@@ -32,9 +33,9 @@ export default function WarehouseSummary({ warehouse, locations, used, totals })
     ['Address', warehouse.address || 'Not added'],
   ]
   return (
-    <div className="box mb-2 space-y-3 p-4">
+    <div className="space-y-3 border-t border-rule p-4">
       <Capacity capacity={warehouse.capacity} taken={taken} locations={locations} used={used} />
-      <dl className="grid grid-cols-2 gap-3 border-t border-rule pt-3 lg:grid-cols-4">
+      <dl className="flex flex-wrap gap-x-10 gap-y-2">
         {facts.map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-sm text-muted">{label}</dt>

@@ -1,4 +1,7 @@
-# Next steps (updated 29 Dec 2026)
+# Next steps (updated 1 Jan 2027)
+
+**Now:** design round 1 is done (theme, sidebar, Dashboard, Warehouses). After the owner has checked it,
+round 2: the other pages and the login page with a real app screenshot. Windows 10/11 run steps are in README (not tested on Windows).
 
 ## Where the project stands
 All non-AI features are built (list in DEVELOPMENT_PROGRESS.md). Migrations 0001-0007.
