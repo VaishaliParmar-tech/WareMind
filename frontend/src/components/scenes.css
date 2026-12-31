@@ -1,0 +1,52 @@
+/* Warehouse motion. Vehicles and belts move only with transform, so they stay smooth on old computers. */
+.wheel { animation: spin 1.1s linear infinite; }
+.lift { animation: lift 2.6s ease-in-out infinite alternate; }
+.ride { animation: ride 6s linear infinite; }
+.belt { animation: belt 0.45s linear infinite; }
+.laser { animation: laser 0.75s ease-in-out infinite alternate; }
+.crane { animation: crane 7s ease-in-out infinite alternate; }
+.hoist { animation: hoist 3.5s ease-in-out infinite alternate; }
+.truck-in { animation: truck-in 1.8s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.truck-in .wheel, .truck-out .wheel { animation-duration: 0.5s; animation-iteration-count: 4; }
+.truck-out { animation: truck-out 9s ease-in-out infinite; }
+.truck-out .wheel { animation-iteration-count: infinite; }
+/* The forklift works the space between the two trucks. */
+.dock { --truck: 100px; --fork: 72px; }
+@media (min-width: 640px) { .dock { --truck: 170px; --fork: 100px; } }
+.shuttle { left: var(--truck); animation: shuttle 8s ease-in-out infinite; }
+.floor { background: repeating-linear-gradient(-45deg, var(--color-signal) 0 10px, var(--color-deep) 10px 20px); opacity: 0.85; }
+
+.stack { display: inline-flex; flex-direction: column-reverse; gap: 2px; }
+.stack i { width: 18px; height: 8px; border-radius: 2px; background: var(--color-signal); animation: stack 1.2s ease-in-out infinite; }
+.stack i:nth-child(2) { animation-delay: 0.2s; }
+.stack i:nth-child(3) { animation-delay: 0.4s; }
+
+.route { position: relative; display: inline-block; width: 7rem; height: 1.6rem; vertical-align: middle; border-bottom: 2px dashed var(--color-muted); }
+.route svg { position: absolute; bottom: 0; height: 1.5rem; animation: route 3s linear infinite; }
+
+/* A vehicle crossing the bottom of the screen after stock is saved. It never blocks a click. */
+.moment { position: fixed; inset: auto 0 0 0; z-index: 35; height: 9rem; overflow: hidden; pointer-events: none; }
+.moment > div { position: absolute; bottom: 0; left: 0; animation: cross 2.4s cubic-bezier(0.35, 0.1, 0.65, 0.9) both; }
+.moment svg { height: 7.5rem; }
+.moment .wheel { animation-duration: 0.35s; }
+.moment-back > div { animation-name: cross-back; }
+.moment-back svg { transform: scaleX(-1); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes lift { from { transform: translateY(6px); } to { transform: translateY(-8px); } }
+@keyframes ride { from { transform: translateX(-60px); } to { transform: translateX(400px); } }
+@keyframes belt { to { stroke-dashoffset: -28; } }
+@keyframes laser { to { transform: translateY(70px); } }
+@keyframes crane { to { transform: translateX(270px); } }
+@keyframes hoist { from { transform: translateY(-14px); } to { transform: translateY(30px); } }
+@keyframes truck-in { from { transform: translateX(-130%); } }
+@keyframes truck-out { 0%, 55% { transform: translateX(0); } 85% { transform: translateX(180%); } 85.1%, 100% { transform: translateX(0); } }
+@keyframes shuttle { 45%, 55% { left: calc(100% - var(--truck) - var(--fork)); } }
+@keyframes stack { 0%, 100% { opacity: 0.2; transform: translateY(-4px); } 40%, 80% { opacity: 1; transform: none; } }
+@keyframes route { from { left: -10%; } to { left: 75%; } }
+@keyframes cross { from { transform: translateX(-12rem); } to { transform: translateX(100vw); } }
+@keyframes cross-back { from { transform: translateX(100vw); } to { transform: translateX(-12rem); } }
+
+:root[data-motion="off"] *, :root[data-motion="off"] *::before { animation: none !important; transition: none !important; }
+:root[data-motion="off"] .moment { display: none; }
+@media (prefers-reduced-motion: reduce) { .moment { display: none; } }
