@@ -1,0 +1,39 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * nav: kept side menu · signature: the warehouse space map · states: loading, empty, error, full */
+/* The design system. Colours live here only: components use the token names, never hex values. */
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-head: "Barlow Semi Condensed", "Barlow", sans-serif;
+  /* brand */
+  --color-side: #064e4a;        /* deep teal: menu and primary elements */
+  --color-deep: #0b3f3d;        /* dark teal: dashboard cards and form titles */
+  --color-signal: #f5b800;      /* golden yellow: actions and highlights */
+  --color-on-signal: #0b2e2c;
+  /* surfaces and text */
+  --color-paper: #f5f7f6;
+  --color-card: #ffffff;
+  --color-tint: #e6f2f0;
+  --color-rule: #e0e7e5;        /* card and row borders */
+  --color-line: #84979a;        /* borders of things you can click or type in */
+  --color-ink: #102a29;
+  --color-muted: #5a6980;       /* slate grey, a shade darker than #64748b to stay readable on off-white */
+  --color-heading: var(--color-side);
+  /* states: `-solid` sits behind white text */
+  --color-in: #0f7a45;
+  --color-warn: #8a4b00;
+  --color-out: #b42318;
+  --color-in-solid: #0f6b3d;
+  --color-out-solid: #b42318;
+  --shadow-card: 0 0 #0000;           /* flat: borders separate things, not shadows */
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+}
+:root[data-theme="ocean"] { --color-side: #153b6b; --color-deep: #102f57; --color-signal: #35d6c8; --color-tint: #e6eefb; --color-paper: #f4f6fa; --color-rule: #dde4f0; }
+:root[data-theme="berry"] { --color-side: #4b2154; --color-deep: #3b1943; --color-signal: #ff9466; --color-tint: #f5eaf4; --color-paper: #f8f5f8; --color-rule: #e9dfe8; }
+/* Dark mode comes after the themes so it wins: themes keep their side and accent colours. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-ink: #e6efed; --color-paper: #0b1615; --color-card: #122321; --color-rule: #24403c; --color-line: #5d7774;
+  --color-muted: #9eb0ba; --color-tint: #1a3532; --color-heading: #d3ebe7; --color-in: #55cc93; --color-warn: #f5c451; --color-out: #ff8a7e;
+}
+

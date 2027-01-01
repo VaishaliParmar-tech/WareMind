@@ -6,9 +6,9 @@ import { Bar } from './SpaceUse'
 export default function SpaceOverview({ space, byLocation }) {
   if (!space.length) return null
   return (
-    <section className="box mb-6 p-4">
+    <section className="box min-w-0 p-4">
       <h2 className="mb-2">Space used by {byLocation ? 'location' : 'warehouse'}</h2>
-      <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      <ul className="space-y-3">
         {space.map((s) => {
           const used = Number(s.used), size = Number(s.capacity)
           return (

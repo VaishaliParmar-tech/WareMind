@@ -27,7 +27,7 @@ function Detail({ id, close }) {
       {rows.length === 0 && <p className="text-muted">The system expects nothing here. Add anything you find.</p>}
       {rows.map((r) => (
         <div key={r.product_id} className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="min-w-48">{r.sku} — {r.product}</span>
+          <span className="min-w-48">{r.sku}, {r.product}</span>
           {counting
             ? <input aria-label={`Counted ${r.product}`} className="input max-w-32" type="number" min="0" step="any" required
                 value={entered[r.product_id] ?? ''} onChange={(e) => setEntered({ ...entered, [r.product_id]: e.target.value })} />
@@ -38,7 +38,7 @@ function Detail({ id, close }) {
         <div className="flex gap-2">
           <select aria-label="Found another product" className="input max-w-xs" value={extra} onChange={(e) => setExtra(e.target.value)}>
             <option value="">Found another product…</option>
-            {products.filter((p) => p.is_active && !rows.some((r) => r.product_id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.sku} — {p.name}</option>)}
+            {products.filter((p) => p.is_active && !rows.some((r) => r.product_id === p.id)).map((p) => <option key={p.id} value={p.id}>{p.sku}, {p.name}</option>)}
           </select>
           <button type="button" className="btn-light" disabled={!extra} onClick={() => {
             const p = products.find((x) => x.id === Number(extra))

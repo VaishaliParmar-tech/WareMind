@@ -46,13 +46,13 @@ function WarehouseSection({ warehouse: w, locations, totals, used, stored, opene
   const manage = useAuth().can('catalog.manage') && !w.is_default
   const [editing, setEditing] = useState(null) // the warehouse or one of its locations
   const actions = (l) => (
-    <div className="flex flex-wrap items-start justify-end gap-2 xl:flex-nowrap">
+    <div className="flex flex-wrap items-start justify-end gap-2 2xl:flex-nowrap">
       <button type="button" className="btn-light whitespace-nowrap" onClick={() => setOpened(l)}>See contents</button>
       {manage && <RowActions row={l} path="/locations" fixed={w.capacity != null && l.is_main} onEdit={() => setEditing(l)} />}
     </div>)
   return (
-    <section className="mb-8">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <section className="sheet">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-4">
         <div>
           <h2 className="flex flex-wrap items-center gap-2">{w.name}{status(w.is_active ? 'active' : 'inactive')}</h2>
           <p className="text-sm text-muted">{w.is_default ? 'Built in. Used when you do not choose another place.' : w.code}</p>

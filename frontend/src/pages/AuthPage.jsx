@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ArrowRightLeft, ClipboardCheck, Eye, EyeOff, Warehouse } from 'lucide-react'
 import { api } from '../api/client'
-import { Conveyor } from '../components/scenes'
 import { ErrorText, Field } from '../components/ui'
 import { useAuth } from '../features/auth'
 import '../features/prefs'
@@ -9,10 +8,10 @@ import '../features/prefs'
 const POINTS = [[Warehouse, 'See what is stored in every location'], [ArrowRightLeft, 'Move stock between warehouses without losing track'],
   [ClipboardCheck, 'Count, compare and correct with a full history']]
 
-/** The left half: what the product does, with the working conveyor. */
+/** The left half: what the product does. */
 function Intro() {
   return (
-    <section className="flex flex-col justify-between gap-8 bg-side p-6 text-white lg:p-12">
+    <section className="flex flex-col justify-center gap-8 bg-side p-6 text-white lg:p-12">
       <p className="font-head text-3xl font-semibold">Ware<span className="text-signal">Mind</span></p>
       <div>
         <h1 className="max-w-lg text-4xl leading-tight lg:text-5xl">Your warehouse, clear at a glance.</h1>
@@ -22,7 +21,6 @@ function Intro() {
           ))}
         </ul>
       </div>
-      <div className="hidden justify-center sm:flex"><Conveyor /></div>
     </section>
   )
 }

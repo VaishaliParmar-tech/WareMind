@@ -51,8 +51,8 @@ Tailwind (frontend/). It is the owner's portfolio project.
 | Titled box, form buttons, row button | components/ui.jsx: `Panel`, `Disclosure`, `FormActions`, `RowButton` |
 | Text and number display | components/ui.jsx: `money`, `qty`, `when`, `words`, `status`, `Field`, `ErrorText` |
 | Pop-up message, "are you sure?" | features/feedback.jsx: `toast`, `confirmAction` |
-| Animations and loading | components/scenes.jsx + scenes.css; features/moments.jsx |
-| Colours | tokens in index.css only (side, deep, signal, card, paper, rule, line, in, warn, out). Surfaces `bg-card`, headings `text-heading`, no hex in components |
+| Motion (.page-in and .pop only) | index.css |
+| Colours | tokens in tokens.css only (side, deep, signal, card, paper, rule, line, in, warn, out). Surfaces `bg-card`, headings `text-heading`, no hex in components |
 | Status label, stat tile, red button | `status()` (.badge-*), `.tile`, `.btn-danger` |
 | New screen | page in pages/, one line in routes/index.js |
 
@@ -75,3 +75,7 @@ Then update documentation/NEXT_STEPS.md, DEVELOPMENT_PROGRESS.md and any documen
 ## Skills
 - .claude/skills/add-module: adding a screen with its API
 - .claude/skills/change-stock: anything that moves or reserves stock
+
+## Design (Hallmark redesign, round 1, 1 Jan 2027)
+Flat surfaces, no shadows, no decorative animation. Figures use `.strip`/`.figure` (`Highlights` in components/ui.jsx).
+Each warehouse is a `.sheet` with `features/SpaceMap.jsx` (space drawn to scale). Flows and routes are unchanged.

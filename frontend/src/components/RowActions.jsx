@@ -14,7 +14,7 @@ export default function RowActions({ row, path, fixed = false, onEdit }) {
     if (await confirmAction({ title: `Delete ${row.name}?`, body: 'This cannot be undone.', action: 'Delete', danger: true })) save.mutate({ path: url, method: 'DELETE', notify: true })
   }
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 xl:flex-nowrap">
+    <div className="flex flex-wrap items-center justify-end gap-2 2xl:flex-nowrap">
       {onEdit && <button type="button" className="btn-light" onClick={onEdit}>Edit</button>}
       {!fixed && <>
       <button type="button" className="btn-light" onClick={toggle} disabled={save.isPending}>{row.is_active ? 'Deactivate' : 'Activate'}</button>

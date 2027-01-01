@@ -1,7 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../features/auth'
-import { Loading } from '../components/scenes'
 import GlobalSearch from '../features/GlobalSearch'
 import Notifications from './Notifications'
 import { pages } from '../routes'
@@ -30,7 +29,7 @@ export default function AppLayout() {
         <main className="p-4 md:px-8 md:py-6">
           <div key={pathname} className="page-in mx-auto max-w-6xl">
             {/* Keyed on the address so links from search start the screen fresh. */}
-            <Suspense fallback={<Loading />}><Outlet key={pathname + search} /></Suspense>
+            <Suspense fallback={<p className="text-muted" role="status">Loading…</p>}><Outlet key={pathname + search} /></Suspense>
           </div>
         </main>
       </div>

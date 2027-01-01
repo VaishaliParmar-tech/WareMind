@@ -185,7 +185,7 @@ with sync_playwright() as p:
     box=f.get_by_role('combobox',name='Product'); box.click(); box.fill('8901000000017'); box.press('Enter'); expect(box).to_have_value('Soap bar (SOAP)')
     expect(f.get_by_label('Buy price')).to_have_value('12'); f.get_by_label('Quantity').fill('5'); expect(f.get_by_text('Order total ₹60')).to_be_visible(); shot(g,'x_order')
     f.get_by_role('button',name='Save draft order').click(); expect(g.get_by_role('cell',name='₹60',exact=True)).to_be_visible(); print('priced order ok')
-    nav('Counts'); place(g,'Ahmedabad Main / Storage A'); g.get_by_role('button',name='Start count').click()
+    nav('Counts'); expect(g.get_by_role('heading',name='Stock counts').or_(g.get_by_role('heading',name='Counts'))).to_be_visible(); place(g,'Ahmedabad Main / Storage A'); g.get_by_role('button',name='Start count').click()
     g.get_by_label('Counted Rice').fill('600'); g.get_by_role('button',name='Submit count').click()
     g.get_by_role('button',name='Approve and adjust stock').click(); expect(g.get_by_role('cell',name='Approved',exact=True)).to_have_count(2)
     nav('Warehouses'); expect(g.get_by_text('Over by 100.')).to_be_visible(); shot(g,'x_over',full_page=True)

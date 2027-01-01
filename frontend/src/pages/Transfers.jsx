@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useGet, usePost } from '../api/hooks'
 import { qs } from '../api/client'
-import { Truck } from '../components/scenes'
 import { FilterBar, useFilters } from '../components/Filters'
 import { DataTable, ErrorText, Field, FormActions, Highlights, PageHeader, Pager, place, qty, reveal, status, when, words } from '../components/ui'
 import { useAuth } from '../features/auth'
@@ -71,9 +70,7 @@ export default function Transfers() {
         { key: 'destination', label: 'To', render: (r) => place(r.destination_warehouse, r.destination) },
         { key: 'lines', label: 'Items', render: (r) => r.lines.map(describe).join(', ') },
         { key: 'shipped_at', label: 'Shipped', render: (r) => when(r.shipped_at) },
-        { key: 'status', label: 'Status', render: (r) => (r.status === 'in_transit'
-          ? <span className="inline-flex flex-col items-end gap-1">{status(r.status)}<span className="route" aria-hidden="true"><Truck /></span></span>
-          : status(r.status)) },
+        { key: 'status', label: 'Status', render: (r) => status(r.status) },
         { key: 'a', label: '', render: (r) => (r.status === 'in_transit' && can('stock.move')
           ? <div className="flex justify-end gap-2">
               <button className="btn-light" onClick={() => setReceiving(r)}>Receive</button>
