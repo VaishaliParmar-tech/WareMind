@@ -11,3 +11,9 @@ export function activeLocations(lookups, warehouseId) {
 /** What forms fill in until the user chooses something else. Empty string while lists are loading. */
 export const defaultWarehouse = (lookups) => String(lookups?.warehouses.find((w) => w.is_default)?.id ?? '')
 export const defaultLocation = (lookups, warehouseId) => String(activeLocations(lookups, warehouseId).find((l) => l.isDefault)?.id ?? '')
+
+/** Where a product is usually kept, if that place is still in use. */
+export function usualLocation(lookups, productId) {
+  const id = lookups?.products.find((p) => p.id === Number(productId))?.location_id
+  return activeLocations(lookups).some((l) => l.id === id) ? String(id) : null
+}

@@ -27,3 +27,28 @@ def test_default_cannot_be_changed(org):
     assert send("DELETE", f"/api/warehouses/{warehouse['id']}") == 409
     assert org.post("/api/locations", {"warehouse_id": warehouse["id"], "code": "x", "name": "X"}).status_code == 409
     assert default(org) == (warehouse, [location])
+
+
+def test_codes_are_made_when_left_out(org):
+    first = org.post("/api/warehouses", {"name": "One", "capacity": "100"}).json()["id"]
+    org.post("/api/warehouses", {"name": "Two", "capacity": "100"})
+    org.post("/api/locations", {"warehouse_id": first, "name": "A", "capacity": "10"})
+    org.post("/api/locations", {"warehouse_id": first, "name": "B", "capacity": "10"})
+    data = org.get("/api/lookups").json()
+    assert {w["code"] for w in data["warehouses"]} >= {"WH-1", "WH-2"}
+    assert {x["code"] for x in data["locations"] if x["warehouse_id"] == first} == {"MAIN", "LOC-1", "LOC-2"}
+
+
+def test_product_gets_a_sku_and_a_usual_place(org):
+    unit = org.get("/api/lookups").json()["units"][0]["id"]
+    wh = org.post("/api/warehouses", {"name": "One", "capacity": "100"}).json()["id"]
+    place = org.post("/api/locations", {"warehouse_id": wh, "name": "A", "capacity": "10"}).json()["id"]
+    first = org.post("/api/products", {"name": "Tea", "unit_id": unit, "location_id": place}).json()["id"]
+    org.post("/api/products", {"name": "Salt", "unit_id": unit})
+    found = org.get(f"/api/products/{first}").json()
+    assert found["sku"] == "SKU-0001" and found["location_id"] == place
+    assert org.client.delete(f"/api/locations/{place}", headers=org.headers).status_code == 200
+    assert org.get(f"/api/products/{first}").json()["location_id"] is None
+    assert org.post("/api/products", {"name": "Oil", "unit_id": unit, "location_id": 999999}).status_code == 404
+    preview = org.get("/api/reports/stock-summary?preview=true").json()
+    assert {row["sku"] for row in preview["rows"]} >= {"SKU-0001", "SKU-0002"}

@@ -22,7 +22,7 @@ function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        {pages.filter((p) => can(p.permission)).map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
+        {pages.filter((p) => can(p.permission)).map(({ path, Page, nested }) => <Route key={path} path={nested ? `${path}/*` : path} element={<Page />} />)}
         <Route path="/account" element={<Account />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

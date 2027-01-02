@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -62,7 +62,7 @@ def load_current_user(db: Session, user: User) -> CurrentUser:
 
 
 def current_user(
-    cred: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
+    request: Request, cred: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
 ) -> CurrentUser:
     try:
         payload = jwt.decode(cred.credentials, get_settings().secret_key, algorithms=["HS256"])
@@ -72,6 +72,7 @@ def current_user(
     # Read from the database each request, so deactivating a user takes effect at once.
     if user is None or not user.is_active or payload.get("pw") != _password_mark(user):
         raise AppError("Please log in again", 401)
+    request.state.org_id = user.organization_id  # read after the reply by low-stock alerts
     return load_current_user(db, user)
 
 

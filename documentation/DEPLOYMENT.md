@@ -29,3 +29,9 @@ Every later `git push` to the main branch updates the site.
 ## Status
 
 The single-server build has been tested locally. The Docker image and the Render setup have not been run on a real host yet.
+
+## Low-stock emails (optional)
+1. Make a free Brevo account, add and verify a sender address, create an API key.
+2. In Brevo, Security > Authorized IPs: deactivate blocking for API keys (hosting addresses change).
+3. Set `BREVO_API_KEY` and `ALERT_FROM_EMAIL` on the web service. Never put the key in Git.
+Admins and Managers get one email when a product falls to its reorder point. Failures show in the logs.

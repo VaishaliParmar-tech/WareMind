@@ -45,6 +45,11 @@
   .sheet { @apply mb-6 overflow-hidden rounded-xl border border-rule bg-card; }
   .sheet .box { @apply rounded-none border-0 border-t; }
   .sheet .panel { @apply mb-0 rounded-none border-0 border-t bg-paper; }
+  /* two views of one page */
+  .tabs { @apply mb-4 flex gap-1 overflow-x-auto border-b border-rule whitespace-nowrap; }
+  .tabs > a { @apply -mb-px border-b-2 border-transparent px-4 py-2 font-medium text-muted; }
+  .tabs > button { @apply -mb-px border-b-2 border-transparent px-4 py-2 font-medium text-muted; }
+  .tabs > [aria-selected="true"], .tabs > a[aria-current="page"] { @apply border-signal text-heading; }
   /* tables */
   .register { @apply w-full bg-card text-left; }
   .register th { @apply border-b border-line/60 px-3 py-2 text-sm font-medium text-muted; }

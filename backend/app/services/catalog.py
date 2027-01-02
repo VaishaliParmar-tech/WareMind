@@ -1,6 +1,6 @@
 """Editing master data. Renames flow everywhere (rows are joined by id).
 Deactivating is refused while stock or open work still depends on the record. Nothing is hard-deleted."""
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -43,7 +43,7 @@ def _locked(db: Session, model, org_id: int, item_id: int):
 
 
 def _apply(db: Session, user: CurrentUser, row, changes: dict):
-    changes = {k: v for k, v in changes.items() if v is not None or k in ("address", "unit_cost", "barcode", "category_id", "email", "phone")}
+    changes = {k: v for k, v in changes.items() if v is not None or k in ("location_id", "address", "unit_cost", "barcode", "category_id", "email", "phone")}
     old = {k: getattr(row, k) for k in changes if getattr(row, k) != changes[k]}
     for key, value in changes.items():
         setattr(row, key, value)
@@ -89,9 +89,30 @@ def _refuse_default(warehouse) -> None:
         raise AppError("The default warehouse and its location are built in and cannot be changed.", 409)
 
 
+def next_code(db: Session, model, prefix: str, *where, column=None, width: int = 1) -> str:
+    """The next free number after the highest one in use: WH-1, WH-2, ..."""
+    column = model.code if column is None else column
+    codes = db.scalars(select(column).where(column.startswith(prefix), *where))
+    numbers = [int(code[len(prefix):]) for code in codes if code[len(prefix):].isdigit()]
+    return f"{prefix}{max(numbers, default=0) + 1:0{width}d}"
+
+
+def check_location(db: Session, org_id: int, location_id: int | None) -> None:
+    if location_id and not db.scalar(select(Location.id).where(
+            Location.organization_id == org_id, Location.id == location_id, Location.is_active)):
+        raise not_found("Active location")
+
+
+def forget_location(db: Session, org_id: int, ids: list[int]) -> None:
+    """Products kept at a location being deleted go back to the default one."""
+    db.execute(update(Product).where(Product.organization_id == org_id, Product.location_id.in_(ids))
+               .values(location_id=None))
+
+
 def create_warehouse(db: Session, user: CurrentUser, body):
     total = body.capacity
-    warehouse = Warehouse(organization_id=user.org_id, **body.model_dump(exclude={"capacity"}))
+    code = body.code or next_code(db, Warehouse, "WH-", Warehouse.organization_id == user.org_id)
+    warehouse = Warehouse(organization_id=user.org_id, code=code, **body.model_dump(exclude={"capacity", "code"}))
     db.add(warehouse)
     try:
         db.flush()
@@ -112,7 +133,10 @@ def create_location(db: Session, user: CurrentUser, body):
         raise not_found("Active warehouse")
     _refuse_default(warehouse)
     amount = capacity.add_location(db, user, warehouse, body.capacity)
-    location = Location(organization_id=user.org_id, capacity=amount, **body.model_dump(exclude={"capacity"}))
+    code = body.code or next_code(db, Location, "LOC-", Location.organization_id == user.org_id,
+                                  Location.warehouse_id == warehouse.id)
+    location = Location(organization_id=user.org_id, capacity=amount, code=code,
+                        **body.model_dump(exclude={"capacity", "code"}))
     db.add(location)
     try:
         db.flush()
@@ -204,6 +228,7 @@ def edit_product(db: Session, user: CurrentUser, item_id: int, changes: dict):
         )
         if any(db.scalar(q.limit(1)) for q in open_work):
             raise AppError("This product is on an open order or transfer. Finish or cancel it first.", 409)
+    check_location(db, org, changes.get("location_id"))
     if "category" in changes:
         changes["category_id"] = category_id_for(db, org, changes.pop("category"))
     return _apply(db, user, product, changes)
@@ -229,6 +254,7 @@ def delete(db: Session, user: CurrentUser, model, item_id: int, label: str):
                 raise AppError("The main location cannot be deleted. It holds the warehouse's free capacity.", 409)
             if row.is_active:
                 capacity.take(db, warehouse, -row.capacity)
+        forget_location(db, user.org_id, [row.id])
     else:
         row = _locked(db, model, user.org_id, item_id)
         if model is Warehouse:
@@ -238,6 +264,7 @@ def delete(db: Session, user: CurrentUser, model, item_id: int, label: str):
         if model is Warehouse:  # an untouched main location goes with its warehouse
             locations = capacity.locations_of(db, row)
             if len(locations) == 1 and locations[0].is_main:
+                forget_location(db, user.org_id, [locations[0].id])
                 db.delete(locations[0])
                 db.flush()
         db.delete(row)

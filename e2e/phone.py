@@ -74,7 +74,9 @@ SMALL = """() => [...document.querySelectorAll('main button, main a, main select
 SCREENS = [('/', []), ('/stock', ['By location']), ('/receipts', []), ('/deliveries', []), ('/adjustments', []),
            ('/transfers', ['New transfer', 'Receive']), ('/counts', []), ('/approvals', []),
            ('/movements', []), ('/purchases', ['New purchase order', 'Suppliers', 'Receive', 'Edit']), ('/sales', ['New sales order', 'Dispatch', 'Edit']),
-           ('/reports', []), ('/products', ['Add product', 'Import from CSV', 'Edit']), ('/warehouses', ['Add warehouse', 'Add location', 'See contents', 'Edit']),
+           ('/reports', []), ('/reports?report=stock', []), ('/reports?report=movements', []),
+           ('/products', ['Import from CSV']), ('/products/new', []), ('/warehouses', []), ('/warehouses/new', []),
+           ('/warehouses/locations', ['See contents']), ('/warehouses/locations/new', []),
            ('/users', ['Add user']), ('/activity', []), ('/account', [])]
 
 sample_data()
@@ -105,7 +107,7 @@ with sync_playwright() as p:
             page.screenshot(path=f'{SHOTS}/phone_{name}.png', full_page=True)
 
     for address, presses in SCREENS:
-        name = address.strip('/') or 'overview'
+        name = address.strip('/').replace('?report=', '_') or 'overview'
         for i, button in enumerate([None, *presses]):
             page.goto(URL + address)
             page.wait_for_load_state('networkidle')

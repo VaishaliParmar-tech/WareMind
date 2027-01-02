@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { download, qs } from '../api/client'
+import { useSearchParams } from 'react-router-dom'
 import { useLookups } from '../api/hooks'
 import { Field, Highlights, PageHeader } from '../components/ui'
 import { placeFields } from '../features/placeFilters'
 import { toast } from '../features/feedback'
+import ReportTable from '../features/ReportTable'
 
 // [address, title, what is inside, filtered by date, narrowest place it can be filtered by]
 const REPORTS = [
@@ -24,52 +26,71 @@ const midnight = (date, addDays = 0) => {
   return d.toISOString()
 }
 
-export default function Reports() {
+/** Only the filters that mean something for this report. */
+function ReportFilters({ dated, by, place, setPlace, range, setRange }) {
   const lookups = useLookups().data
-  const [place, setPlace] = useState({ warehouse_id: '', location_id: '' })
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const [busy, setBusy] = useState('')
+  const boxes = placeFields(lookups?.warehouses ?? [], lookups?.locations ?? [], place.warehouse_id)
+    .filter((f) => by === 'location' || (by === 'warehouse' && f.key === 'warehouse_id'))
+  const choose = (f, value) => setPlace({ ...place, [f.key]: value, ...Object.fromEntries((f.resets ?? []).map((k) => [k, ''])) })
+  const date = (key, label, limit) => (
+    <Field label={label}><input className="input" type="date" value={range[key]} {...limit} onChange={(e) => setRange({ ...range, [key]: e.target.value })} /></Field>)
+  if (!boxes.length && !dated) return null
+  return (
+    <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {boxes.map((f) => (
+        <Field key={f.key} label={f.label}><select className="input" value={place[f.key]} onChange={(e) => choose(f, e.target.value)}>
+          <option value="">All {f.label.toLowerCase()}s</option>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select></Field>
+      ))}
+      {dated && date('from', 'From date', { max: range.to || undefined })}
+      {dated && date('to', 'To date', { min: range.from || undefined })}
+    </div>
+  )
+}
 
-  const get = async (name, title, dated, by) => {
-    setBusy(name)
+/** The chosen report's address, with only the filters it understands. */
+function address([name, , , dated, by], place, range) {
+  const params = { warehouse_id: by ? place.warehouse_id : '', location_id: by === 'location' ? place.location_id : '',
+    ...(dated && { start: midnight(range.from), end: midnight(range.to, 1) }) }
+  return `/reports/${name}${qs(params)}`
+}
+
+export default function Reports() {
+  const [params, setParams] = useSearchParams()
+  const [place, setPlace] = useState({ warehouse_id: '', location_id: '' })
+  const [range, setRange] = useState({ from: '', to: '' })
+  const [busy, setBusy] = useState(false)
+  const report = REPORTS.find(([name]) => name === params.get('report')) ?? REPORTS[0]
+  const [name, title, note, dated, by] = report
+  const path = address(report, place, range)
+
+  const save = async () => {
+    setBusy(true)
     try {
-      const params = { warehouse_id: by ? place.warehouse_id : '', location_id: by === 'location' ? place.location_id : '', ...(dated && { start: midnight(from), end: midnight(to, 1) }) }
-      await download(`/reports/${name}${qs(params)}`, `${name}.csv`)
+      await download(path, `${name}.csv`)
       toast(`${title} downloaded.`)
     } catch (error) {
       toast(error.message, 'error')
     } finally {
-      setBusy('')
+      setBusy(false)
     }
   }
 
-  const boxes = placeFields(lookups?.warehouses ?? [], lookups?.locations ?? [], place.warehouse_id)
-  const choose = (f, value) => setPlace((p) => ({ ...p, [f.key]: value, ...Object.fromEntries((f.resets ?? []).map((k) => [k, ''])) }))
-
   return (
     <>
-      <PageHeader title="Reports" note="CSV files that open in Excel or Google Sheets. Up to 20,000 rows each." />
+      <PageHeader title="Reports" note="Pick a report to read it here, or download it for Excel." />
       <Highlights page="reports" />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {boxes.map((f) => (
-          <Field key={f.key} label={f.label}><select className="input" value={place[f.key]} onChange={(e) => choose(f, e.target.value)}>
-            <option value="">All {f.label.toLowerCase()}s</option>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select></Field>
+      <div className="tabs" role="tablist" aria-label="Reports">
+        {REPORTS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={id === name} onClick={() => setParams({ report: id }, { replace: true })}>{label}</button>
         ))}
-        <Field label="From date (history and orders)"><input className="input" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></Field>
-        <Field label="To date"><input className="input" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></Field>
       </div>
-      <p className="mb-3 text-sm text-muted">Sales orders are not tied to a warehouse. Low stock and purchase orders can be narrowed by warehouse only.</p>
-      <ul className="box divide-y divide-rule">
-        {REPORTS.map(([name, title, note, dated, by]) => (
-          <li key={name} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1 basis-48"><h2 className="text-lg">{title}</h2><p className="text-sm text-muted">{note}</p></div>
-            <button type="button" className="btn" disabled={!!busy} aria-label={`Download ${title}`} onClick={() => get(name, title, dated, by)}>
-              <Download size={17} aria-hidden="true" />{busy === name ? 'Preparing…' : 'Download'}</button>
-          </li>
-        ))}
-      </ul>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">{note}</p>
+        <button type="button" className="btn" disabled={busy} onClick={save}><Download size={17} aria-hidden="true" />{busy ? 'Preparing…' : 'Download'}</button>
+      </div>
+      <ReportFilters dated={dated} by={by} place={place} setPlace={setPlace} range={range} setRange={setRange} />
+      <ReportTable key={name} path={`${path}${path.includes('?') ? '&' : '?'}preview=true`} />
     </>
   )
 }

@@ -109,24 +109,6 @@
 | is_main | BOOLEAN | no |  |
 | is_active | BOOLEAN | no |  |
 
-## products
-
-| Column | Type | Null | Key |
-| --- | --- | --- | --- |
-| id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK categories.organization_id, FK organizations.id, FK units_of_measure.organization_id |
-| sku | TEXT | no |  |
-| barcode | TEXT | yes |  |
-| name | TEXT | no |  |
-| category_id | BIGINT | yes | FK categories.id |
-| unit_id | BIGINT | no | FK units_of_measure.id |
-| reorder_point | NUMERIC(18, 4) | no |  |
-| reorder_qty | NUMERIC(18, 4) | no |  |
-| space_per_unit | NUMERIC(18, 4) | no |  |
-| unit_cost | NUMERIC(14, 2) | yes |  |
-| is_active | BOOLEAN | no |  |
-| created_at | TIMESTAMP WITH TIME ZONE | no |  |
-
 ## purchase_orders
 
 | Column | Type | Null | Key |
@@ -193,6 +175,54 @@
 | created_by | BIGINT | no | FK users.id |
 | created_at | TIMESTAMP WITH TIME ZONE | no |  |
 
+## products
+
+| Column | Type | Null | Key |
+| --- | --- | --- | --- |
+| id | BIGINT | no | PK |
+| organization_id | BIGINT | no | FK categories.organization_id, FK locations.organization_id, FK organizations.id, FK units_of_measure.organization_id |
+| sku | TEXT | no |  |
+| barcode | TEXT | yes |  |
+| name | TEXT | no |  |
+| category_id | BIGINT | yes | FK categories.id |
+| unit_id | BIGINT | no | FK units_of_measure.id |
+| location_id | BIGINT | yes | FK locations.id |
+| reorder_point | NUMERIC(18, 4) | no |  |
+| reorder_qty | NUMERIC(18, 4) | no |  |
+| space_per_unit | NUMERIC(18, 4) | no |  |
+| unit_cost | NUMERIC(14, 2) | yes |  |
+| is_active | BOOLEAN | no |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no |  |
+
+## stock_counts
+
+| Column | Type | Null | Key |
+| --- | --- | --- | --- |
+| id | BIGINT | no | PK |
+| organization_id | BIGINT | no | FK locations.organization_id, FK organizations.id, FK users.organization_id, FK users.organization_id |
+| count_number | TEXT | no |  |
+| location_id | BIGINT | no | FK locations.id |
+| status | TEXT | no |  |
+| created_by | BIGINT | no | FK users.id |
+| approved_by | BIGINT | yes | FK users.id |
+| created_at | TIMESTAMP WITH TIME ZONE | no |  |
+
+## stock_transfers
+
+| Column | Type | Null | Key |
+| --- | --- | --- | --- |
+| id | BIGINT | no | PK |
+| organization_id | BIGINT | no | FK locations.organization_id, FK locations.organization_id, FK organizations.id, FK users.organization_id, FK users.organization_id |
+| transfer_number | TEXT | no |  |
+| from_location_id | BIGINT | no | FK locations.id |
+| to_location_id | BIGINT | no | FK locations.id |
+| status | TEXT | no |  |
+| requested_by | BIGINT | no | FK users.id |
+| approved_by | BIGINT | yes | FK users.id |
+| shipped_at | TIMESTAMP WITH TIME ZONE | yes |  |
+| received_at | TIMESTAMP WITH TIME ZONE | yes |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no |  |
+
 ## purchase_order_items
 
 | Column | Type | Null | Key |
@@ -229,34 +259,48 @@
 | available | NUMERIC(18, 4) | no |  |
 | updated_at | TIMESTAMP WITH TIME ZONE | no |  |
 
-## stock_counts
+## stock_count_items
 
 | Column | Type | Null | Key |
 | --- | --- | --- | --- |
 | id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK locations.organization_id, FK organizations.id, FK users.organization_id, FK users.organization_id |
-| count_number | TEXT | no |  |
-| location_id | BIGINT | no | FK locations.id |
-| status | TEXT | no |  |
+| organization_id | BIGINT | no | FK organizations.id, FK products.organization_id, FK stock_counts.organization_id |
+| stock_count_id | BIGINT | no | FK stock_counts.id |
+| product_id | BIGINT | no | FK products.id |
+| system_qty | NUMERIC(18, 4) | no |  |
+| counted_qty | NUMERIC(18, 4) | yes |  |
+| variance | NUMERIC(18, 4) | yes |  |
+
+## stock_transactions
+
+| Column | Type | Null | Key |
+| --- | --- | --- | --- |
+| id | BIGINT | no | PK |
+| organization_id | BIGINT | no | FK dispatches.organization_id, FK goods_receipts.organization_id, FK organizations.id, FK stock_counts.organization_id, FK stock_transactions.organization_id, FK stock_transfers.organization_id, FK users.organization_id |
+| idempotency_key | TEXT | no |  |
+| request_hash | TEXT | no |  |
+| transaction_type | TEXT | no |  |
+| stock_transfer_id | BIGINT | yes | FK stock_transfers.id |
+| goods_receipt_id | BIGINT | yes | FK goods_receipts.id |
+| dispatch_id | BIGINT | yes | FK dispatches.id |
+| stock_count_id | BIGINT | yes | FK stock_counts.id |
+| reverses_transaction_id | BIGINT | yes | FK stock_transactions.id |
+| reason | TEXT | yes |  |
 | created_by | BIGINT | no | FK users.id |
-| approved_by | BIGINT | yes | FK users.id |
 | created_at | TIMESTAMP WITH TIME ZONE | no |  |
 
-## stock_transfers
+## stock_transfer_items
 
 | Column | Type | Null | Key |
 | --- | --- | --- | --- |
 | id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK locations.organization_id, FK locations.organization_id, FK organizations.id, FK users.organization_id, FK users.organization_id |
-| transfer_number | TEXT | no |  |
-| from_location_id | BIGINT | no | FK locations.id |
-| to_location_id | BIGINT | no | FK locations.id |
-| status | TEXT | no |  |
-| requested_by | BIGINT | no | FK users.id |
-| approved_by | BIGINT | yes | FK users.id |
-| shipped_at | TIMESTAMP WITH TIME ZONE | yes |  |
-| received_at | TIMESTAMP WITH TIME ZONE | yes |  |
-| created_at | TIMESTAMP WITH TIME ZONE | no |  |
+| organization_id | BIGINT | no | FK organizations.id, FK products.organization_id, FK stock_transfers.organization_id |
+| stock_transfer_id | BIGINT | no | FK stock_transfers.id |
+| product_id | BIGINT | no | FK products.id |
+| qty_requested | NUMERIC(18, 4) | no |  |
+| qty_shipped | NUMERIC(18, 4) | no |  |
+| qty_received | NUMERIC(18, 4) | no |  |
+| qty_lost | NUMERIC(18, 4) | no |  |
 
 ## write_off_requests
 
@@ -300,62 +344,6 @@
 | qty_rejected | NUMERIC(18, 4) | no |  |
 | reject_reason | TEXT | yes |  |
 
-## stock_count_items
-
-| Column | Type | Null | Key |
-| --- | --- | --- | --- |
-| id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK organizations.id, FK products.organization_id, FK stock_counts.organization_id |
-| stock_count_id | BIGINT | no | FK stock_counts.id |
-| product_id | BIGINT | no | FK products.id |
-| system_qty | NUMERIC(18, 4) | no |  |
-| counted_qty | NUMERIC(18, 4) | yes |  |
-| variance | NUMERIC(18, 4) | yes |  |
-
-## stock_reservations
-
-| Column | Type | Null | Key |
-| --- | --- | --- | --- |
-| id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK locations.organization_id, FK organizations.id, FK products.organization_id, FK sales_order_items.organization_id |
-| sales_order_item_id | BIGINT | no | FK sales_order_items.id |
-| product_id | BIGINT | no | FK products.id |
-| location_id | BIGINT | no | FK locations.id |
-| quantity | NUMERIC(18, 4) | no |  |
-| status | TEXT | no |  |
-| created_at | TIMESTAMP WITH TIME ZONE | no |  |
-
-## stock_transactions
-
-| Column | Type | Null | Key |
-| --- | --- | --- | --- |
-| id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK dispatches.organization_id, FK goods_receipts.organization_id, FK organizations.id, FK stock_counts.organization_id, FK stock_transactions.organization_id, FK stock_transfers.organization_id, FK users.organization_id |
-| idempotency_key | TEXT | no |  |
-| request_hash | TEXT | no |  |
-| transaction_type | TEXT | no |  |
-| stock_transfer_id | BIGINT | yes | FK stock_transfers.id |
-| goods_receipt_id | BIGINT | yes | FK goods_receipts.id |
-| dispatch_id | BIGINT | yes | FK dispatches.id |
-| stock_count_id | BIGINT | yes | FK stock_counts.id |
-| reverses_transaction_id | BIGINT | yes | FK stock_transactions.id |
-| reason | TEXT | yes |  |
-| created_by | BIGINT | no | FK users.id |
-| created_at | TIMESTAMP WITH TIME ZONE | no |  |
-
-## stock_transfer_items
-
-| Column | Type | Null | Key |
-| --- | --- | --- | --- |
-| id | BIGINT | no | PK |
-| organization_id | BIGINT | no | FK organizations.id, FK products.organization_id, FK stock_transfers.organization_id |
-| stock_transfer_id | BIGINT | no | FK stock_transfers.id |
-| product_id | BIGINT | no | FK products.id |
-| qty_requested | NUMERIC(18, 4) | no |  |
-| qty_shipped | NUMERIC(18, 4) | no |  |
-| qty_received | NUMERIC(18, 4) | no |  |
-| qty_lost | NUMERIC(18, 4) | no |  |
-
 ## stock_movements
 
 | Column | Type | Null | Key |
@@ -368,4 +356,17 @@
 | movement_type | TEXT | no |  |
 | quantity | NUMERIC(18, 4) | no |  |
 | balance_after | NUMERIC(18, 4) | no |  |
+| created_at | TIMESTAMP WITH TIME ZONE | no |  |
+
+## stock_reservations
+
+| Column | Type | Null | Key |
+| --- | --- | --- | --- |
+| id | BIGINT | no | PK |
+| organization_id | BIGINT | no | FK locations.organization_id, FK organizations.id, FK products.organization_id, FK sales_order_items.organization_id |
+| sales_order_item_id | BIGINT | no | FK sales_order_items.id |
+| product_id | BIGINT | no | FK products.id |
+| location_id | BIGINT | no | FK locations.id |
+| quantity | NUMERIC(18, 4) | no |  |
+| status | TEXT | no |  |
 | created_at | TIMESTAMP WITH TIME ZONE | no |  |

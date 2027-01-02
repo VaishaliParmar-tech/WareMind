@@ -13,17 +13,18 @@ All paths need `Authorization: Bearer <token>` except register, login and health
 | PATCH | /api/users/{user_id} | is_active?, role?, password? |
 | POST | /api/auth/password | current_password, new_password |
 | GET | /api/lookups |  |
-| POST | /api/warehouses | code, name, address?, capacity? |
-| POST | /api/locations | warehouse_id, code, name, capacity? |
+| POST | /api/warehouses | code?, name, address?, capacity? |
+| POST | /api/locations | warehouse_id, code?, name, capacity? |
 | GET | /api/products |  |
-| POST | /api/products | sku, name, unit_id, category?, barcode?, reorder_point?, unit_cost?, space_per_unit? |
+| POST | /api/products | sku?, location_id?, name, unit_id, category?, barcode?, reorder_point?, unit_cost?, space_per_unit? |
+| GET | /api/products/{item_id} |  |
+| PATCH | /api/products/{item_id} | location_id?, name?, unit_id?, reorder_point?, unit_cost?, category?, barcode?, is_active?, space_per_unit? |
+| DELETE | /api/products/{item_id} |  |
 | POST | /api/products/import | csv |
 | PATCH | /api/warehouses/{item_id} | name?, address?, capacity?, is_active? |
 | DELETE | /api/warehouses/{item_id} |  |
 | PATCH | /api/locations/{item_id} | name?, capacity?, is_active? |
 | DELETE | /api/locations/{item_id} |  |
-| PATCH | /api/products/{item_id} | name?, unit_id?, reorder_point?, unit_cost?, category?, barcode?, is_active?, space_per_unit? |
-| DELETE | /api/products/{item_id} |  |
 | GET | /api/stock |  |
 | GET | /api/stock/summary |  |
 | GET | /api/movements |  |

@@ -29,7 +29,7 @@ export default function GlobalSearch() {
     ...(data?.products ?? []).filter((p) => has(p.name, p.sku, p.barcode ?? '')).slice(0, 5)
       .map((p) => ({ icon: Package, label: p.name, hint: p.sku, to: `/stock?search=${encodeURIComponent(p.sku)}` })),
     ...(data?.locations ?? []).filter((l) => has(l.name, l.code)).slice(0, 4)
-      .map((l) => ({ icon: MapPin, label: l.name, hint: data.warehouses.find((w) => w.id === l.warehouse_id)?.name, to: `/warehouses?location=${l.id}` })),
+      .map((l) => ({ icon: MapPin, label: l.name, hint: data.warehouses.find((w) => w.id === l.warehouse_id)?.name, to: `/warehouses/locations?location=${l.id}` })),
     ...pages.filter((p) => can(p.permission) && has(p.label)).map((p) => ({ icon: ArrowRight, label: p.label, hint: 'Screen', to: p.path })),
   ]
 

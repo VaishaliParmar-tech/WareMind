@@ -59,6 +59,8 @@ def _parse_row(row: dict, units: dict) -> ProductIn:
     # Spreadsheets turn long barcodes into 8.90123E+12, which silently loses digits.
     if re.fullmatch(r"\d+(\.\d+)?[eE]\+\d+", row.get("barcode", "")):
         raise ValueError("the spreadsheet shortened the barcode. Format that column as text.")
+    if not row.get("sku"):  # a file names its own codes; only the form makes them
+        raise ValueError("sku: Field required")
     try:
         return ProductIn(unit_id=unit_id, **row)
     except ValidationError as error:

@@ -1,5 +1,13 @@
 # Next steps (updated 1 Jan 2027)
 
+**2 Jan:** Warehouses page rebuilt (tabs, report tables, full-page forms, automatic codes). Waiting for the owner to check it.
+
+**2 Jan (later):** product add/edit are full pages with tabs, SKU made by the server, optional usual place
+(migration 0008, run `alembic upgrade head`), reports read on screen with a Download button.
+
+**2 Jan (evening):** low-stock emails through Brevo (`services/alerts.py`, migration 0009). Off until BREVO_API_KEY
+and ALERT_FROM_EMAIL are set. Not yet tried against the real Brevo service.
+
 **Now:** design round 1 is done (theme, sidebar, Dashboard, Warehouses). After the owner has checked it,
 round 2: the other pages and the login page with a real app screenshot. Windows 10/11 run steps are in README (not tested on Windows).
 
@@ -30,5 +38,5 @@ the Rename and Capacity buttons, `GET /api/warehouses/summary`.
 Phase 3 DONE (30 Dec): warehouse/location filters on History, Reports and Dashboard (`features/placeFilters.js`),
 space-used panel on the Dashboard (`services/dashboard.py`), warehouse + location picker on Counts and purchase receiving.
 Running low stays company-wide on the Dashboard: reorder points are per product, not per place.
-Phase 4 (optional, migration 0008): choose a warehouse on a sales order.
+Phase 4 (optional, migration 0010): choose a warehouse on a sales order.
 Hierarchy stays Warehouse -> Location only.
