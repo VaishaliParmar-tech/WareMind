@@ -78,4 +78,9 @@ Then update documentation/NEXT_STEPS.md, DEVELOPMENT_PROGRESS.md and any documen
 
 ## Design (Hallmark redesign, round 1, 1 Jan 2027)
 Flat surfaces, no shadows, no decorative animation. Figures use `.strip`/`.figure` (`Highlights` in components/ui.jsx).
-Each warehouse is a `.sheet` with `features/SpaceMap.jsx` (space drawn to scale). Flows and routes are unchanged.
+Warehouses page (2 Jan 2027, owner's design): 4 figures, tabs Warehouses | Locations, one report table each
+(`features/PlaceReports.jsx`); add and edit are full pages (`features/PlaceForms.jsx`), never in-place panels.
+Warehouse and location codes are made by the server (WH-1, LOC-1) when the request has none.
+Products (2 Jan): `features/ProductForm.jsx` full page; `products.location_id` is the usual place (null = default) and only
+preselects StockForm. Reports: `features/ReportTable.jsx` shows `?preview=true` (100 rows). CSV import still requires a SKU.
+Low-stock email: `core/email.py` (Brevo), `services/alerts.py` runs after POSTs on stock, orders and extras routers.

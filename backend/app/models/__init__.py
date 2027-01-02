@@ -153,15 +153,17 @@ class Product(Base):
     name: Mapped[str]
     category_id: Mapped[int | None]
     unit_id: Mapped[int]
+    location_id: Mapped[int | None]  # usual place; empty means the default location
     reorder_point: Mapped[Decimal] = mapped_column(server_default=text("0"))
     reorder_qty: Mapped[Decimal] = mapped_column(server_default=text("0"))
     space_per_unit: Mapped[Decimal] = mapped_column(server_default=text("1"))
     unit_cost: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     is_active: Mapped[bool] = active()
+    low_alerted: Mapped[bool] = mapped_column(server_default=text("false"))  # a low-stock email has gone out
     created_at: Mapped[datetime] = created()
     __table_args__ = tenant(
         UniqueConstraint("organization_id", "sku"), UniqueConstraint("organization_id", "barcode"),
-        ref("category_id", "categories"), ref("unit_id", "units_of_measure"),
+        ref("category_id", "categories"), ref("unit_id", "units_of_measure"), ref("location_id", "locations"),
         CheckConstraint("reorder_point >= 0"), CheckConstraint("reorder_qty >= 0"), CheckConstraint("space_per_unit > 0"), CheckConstraint("unit_cost >= 0"),
     )
 

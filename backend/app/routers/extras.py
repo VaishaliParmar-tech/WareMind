@@ -13,13 +13,15 @@ from ..models import (Location, Product, PurchaseOrder, SalesOrder, StockCount, 
                       WriteOffRequest)
 from ..core.query import Page, Size, count, paged
 from ..schemas import WriteOffIn
+from ..services.alerts import watch_stock
 from ..services import writeoffs
 from ..services.reports import low_stock_query, over_capacity, report_query
 from .stock import Key
 
-router = APIRouter(prefix="/api", tags=["extras"])
+router = APIRouter(prefix="/api", tags=["extras"], dependencies=[Depends(watch_stock)])
 view, move, adjust = require("stock.view"), require("stock.move"), require("stock.adjust")
 ROW_LIMIT = 20000
+PREVIEW = 100
 
 
 @router.get("/writeoffs")
@@ -91,14 +93,23 @@ def safe(value):
     return "" if value is None else value
 
 
+def _preview(db: Session, q):
+    """The first rows of a report, to read on screen. The CSV has all of them."""
+    result = db.execute(q.limit(PREVIEW + 1))
+    columns, rows = list(result.keys()), [dict(r) for r in result.mappings()]
+    return {"columns": columns, "rows": rows[:PREVIEW], "more": len(rows) > PREVIEW}
+
+
 @router.get("/reports/{name}")
 def report(name: str, warehouse_id: int | None = None, location_id: int | None = None, start: datetime | None = None, end: datetime | None = None,
-           user=Depends(view), db: Session = Depends(get_db)):
+           preview: bool = False, user=Depends(view), db: Session = Depends(get_db)):
     q, dated = report_query(name, user.org_id, warehouse_id, location_id)
     if dated is not None and start:
         q = q.where(dated >= start)
     if dated is not None and end:
         q = q.where(dated < end)
+    if preview:
+        return _preview(db, q)
     result = db.execute(q.limit(ROW_LIMIT))
     out = io.StringIO()
     writer = csv.writer(out)

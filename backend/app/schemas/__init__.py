@@ -60,7 +60,7 @@ class PasswordChange(BaseModel):
 
 
 class WarehouseIn(BaseModel):
-    code: Code
+    code: Code | None = None  # left out: WH-1, WH-2, ...
     name: Name
     address: str | None = Field(None, max_length=300)
     capacity: Qty | None = None
@@ -68,13 +68,14 @@ class WarehouseIn(BaseModel):
 
 class LocationIn(BaseModel):
     warehouse_id: int
-    code: Code
+    code: Code | None = None  # left out: LOC-1, LOC-2, ...
     name: Name
     capacity: Qty | None = None
 
 
 class ProductIn(BaseModel):
-    sku: Code
+    sku: Code | None = None  # left out: SKU-0001, SKU-0002, ...
+    location_id: int | None = None
     name: Name
     unit_id: int
     category: Name | None = None
@@ -143,6 +144,7 @@ class LocationEdit(BaseModel):
 
 
 class ProductEdit(BaseModel):
+    location_id: int | None = None
     name: Name | None = None
     unit_id: int | None = None
     reorder_point: Amount | None = None

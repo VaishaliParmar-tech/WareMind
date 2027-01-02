@@ -17,3 +17,7 @@ services:
         generateValue: true
       - key: ALLOW_REGISTRATION
         value: "true"
+      - key: BREVO_API_KEY
+        sync: false
+      - key: ALERT_FROM_EMAIL
+        sync: false

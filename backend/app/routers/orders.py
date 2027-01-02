@@ -11,12 +11,13 @@ from ..core.security import require
 from ..models import (AuditLog, GoodsReceiptItem, Location, Reservation, Product, PurchaseOrder, PurchaseOrderItem, SalesOrder, SalesOrderItem,
                       StockCount, StockCountItem, Supplier, User, Warehouse)
 from ..schemas import CountIn, CountSubmit, DispatchIn, PurchaseIn, ReceiveIn, SalesIn, SupplierEdit, SupplierIn, TransactionOut
+from ..services.alerts import watch_stock
 from ..services import catalog as catalog_rules
 from ..services import orders
 from .catalog import save
 from .stock import Key
 
-router = APIRouter(prefix="/api", tags=["orders and counts"])
+router = APIRouter(prefix="/api", tags=["orders and counts"], dependencies=[Depends(watch_stock)])
 view, move, manage = require("stock.view"), require("stock.move"), require("orders.manage")
 approve = require("count.approve")
 

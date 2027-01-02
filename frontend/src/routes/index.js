@@ -3,7 +3,7 @@ import { ArrowRightLeft, Boxes, ClipboardCheck, FileDown, History, LayoutDashboa
   Users, Warehouse } from 'lucide-react'
 
 // One list drives both the menu and the router. Pages load only when opened.
-const page = (group, path, label, permission, icon, load) => ({ group, path, label, permission, icon, Page: lazy(load) })
+const page = (group, path, label, permission, icon, load, nested) => ({ group, path, label, permission, icon, nested, Page: lazy(load) })
 
 export const pages = [
   page('', '/', 'Dashboard', 'stock.view', LayoutDashboard, () => import('../pages/Dashboard')),
@@ -18,8 +18,8 @@ export const pages = [
   page('Orders', '/purchases', 'Purchases', 'stock.view', ShoppingCart, () => import('../pages/Purchases')),
   page('Orders', '/sales', 'Sales', 'stock.view', Truck, () => import('../pages/Sales')),
   page('Orders', '/reports', 'Reports', 'stock.view', FileDown, () => import('../pages/Reports')),
-  page('Setup', '/products', 'Products', 'stock.view', Package, () => import('../pages/Products')),
-  page('Setup', '/warehouses', 'Warehouses', 'stock.view', Warehouse, () => import('../pages/Warehouses')),
+  page('Setup', '/products', 'Products', 'stock.view', Package, () => import('../pages/Products'), true),
+  page('Setup', '/warehouses', 'Warehouses', 'stock.view', Warehouse, () => import('../pages/Warehouses'), true),
   page('Setup', '/users', 'Users', 'users.manage', Users, () => import('../pages/Users')),
   page('Setup', '/activity', 'Activity log', 'count.approve', ScrollText, () => import('../pages/Activity')),
 ]

@@ -11,11 +11,12 @@ from ..core.security import require
 from ..models import (Location, Product, StockBalance, StockMovement, Transfer, TransferItem, Unit,
                       Warehouse)
 from ..schemas import ReverseIn, StockRequest, TransactionOut, TransferCreate, TransferReceiveIn
+from ..services.alerts import watch_stock
 from ..services import operations
 from ..services.dashboard import overview
 from ..services.reports import movement_query, stock_summary_query
 
-router = APIRouter(prefix="/api", tags=["stock"])
+router = APIRouter(prefix="/api", tags=["stock"], dependencies=[Depends(watch_stock)])
 view, move, adjust = require("stock.view"), require("stock.move"), require("stock.adjust")
 Key = Header(..., alias="Idempotency-Key", min_length=8, max_length=80)
 

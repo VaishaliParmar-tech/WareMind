@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     token_minutes: int = 480
     cors_origins: str = "http://localhost:5173"
     allow_registration: bool = True  # set to false to stop new companies signing up
+    brevo_api_key: str = ""  # both empty: low-stock emails are off
+    alert_from_email: str = ""  # a sender verified in Brevo
     static_dir: str = str(Path(__file__).resolve().parents[3] / "frontend" / "dist")
 
     @field_validator("database_url")

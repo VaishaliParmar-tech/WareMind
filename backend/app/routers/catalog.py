@@ -41,7 +41,7 @@ def lookups(user=Depends(view), db: Session = Depends(get_db)):
         "locations": rows(Location.id, Location.warehouse_id, Location.code, Location.name, Location.capacity, Location.is_main, Location.is_active,
                           model=Location, order=Location.name),
         "units": rows(Unit.id, Unit.code, Unit.name, model=Unit, order=Unit.name),
-        "products": rows(Product.id, Product.sku, Product.name, Product.barcode, Product.unit_cost, Product.is_active, model=Product, order=Product.name),
+        "products": rows(Product.id, Product.sku, Product.name, Product.barcode, Product.unit_cost, Product.location_id, Product.is_active, model=Product, order=Product.name),
         "categories": rows(Category.id, Category.name, model=Category, order=Category.name),
         "suppliers": rows(Supplier.id, Supplier.name, Supplier.is_active, model=Supplier, order=Supplier.name),
     }
@@ -75,12 +75,28 @@ def list_products(search: str = Search, category_id: int | None = None, active: 
     return paged(db, q, (Product.name, Product.id), page, size)
 
 
+@router.get("/products/{item_id}")
+def get_product(item_id: int, user=Depends(view), db: Session = Depends(get_db)):
+    row = db.execute(
+        select(Product.id, Product.sku, Product.name, Product.barcode, Product.reorder_point, Product.unit_cost,
+               Product.space_per_unit, Product.unit_id, Product.location_id, Category.name.label("category"))
+        .outerjoin(Category, Category.id == Product.category_id)
+        .where(Product.organization_id == user.org_id, Product.id == item_id)).mappings().first()
+    if not row:
+        raise not_found("Product")
+    return dict(row)
+
+
 @router.post("/products", status_code=201)
 def create_product(body: ProductIn, user=Depends(manage), db: Session = Depends(get_db)):
     if not db.scalar(select(Unit.id).where(Unit.organization_id == user.org_id, Unit.id == body.unit_id)):
         raise not_found("Unit")
     category_id = rules.category_id_for(db, user.org_id, body.category)
-    product = Product(organization_id=user.org_id, category_id=category_id, **body.model_dump(exclude={"category"}))
+    rules.check_location(db, user.org_id, body.location_id)
+    sku = body.sku or rules.next_code(db, Product, "SKU-", Product.organization_id == user.org_id,
+                                      column=Product.sku, width=4)
+    product = Product(organization_id=user.org_id, category_id=category_id, sku=sku,
+                      **body.model_dump(exclude={"category", "sku"}))
     return save(db, product, "A product with this SKU or barcode exists", user.id)
 
 

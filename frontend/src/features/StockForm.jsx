@@ -5,7 +5,7 @@ import { ErrorText, Field } from '../components/ui'
 import LineItems, { blankLine, toItems } from '../components/LineItems'
 import PlacePicker from '../components/PlacePicker'
 import { useAuth } from './auth'
-import { activeLocations, defaultLocation } from './options'
+import { activeLocations, defaultLocation, usualLocation } from './options'
 
 // [value, choice label, permission, button text, confirmation]
 const GROUPS = [
@@ -58,10 +58,11 @@ export default function StockForm({ title, actions, close }) {
   const choices = ACTIONS.filter(([value, , p]) => actions.includes(value) && allowed(value, p))
   const [action, setAction] = useState(() => (choices.some(([a]) => a === params.get('action')) ? params.get('action') : choices[0][0]))
   const [chosen, setFrom] = useState(params.get('from'))
-  const from = chosen ?? defaultLocation(lookups)
+  const [lines, setLines] = useState([blankLine()])
+  // Until a place is chosen, use where the first product is usually kept.
+  const from = chosen ?? usualLocation(lookups, lines[0]?.product_id) ?? defaultLocation(lookups)
   const [to, setTo] = useState('')
   const [reason, setReason] = useState('')
-  const [lines, setLines] = useState([blankLine()])
   const [, , permission, submitLabel, confirmation] = ACTIONS.find(([a]) => a === action)
   const save = usePost(() => { setLines([blankLine()]); setReason(''); close?.() })
   const needsReason = permission === 'stock.adjust'

@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - waremind-latest-updates
+      
 
   pull_request:
     branches:
