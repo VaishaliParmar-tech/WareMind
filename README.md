@@ -1,6 +1,8 @@
 # WareMind
 Inventory and warehouse management. React + Vite + Tailwind, FastAPI, PostgreSQL.
 
+**Live demo:** https://waremind-4vrd.onrender.com/ (free hosting, so the first load can take a minute)
+
 **Working:** login and roles, warehouses, locations, products, stock actions, transfers, suppliers and purchase
 orders, sales orders with reservation, part dispatch and part receipt, rejected goods, stock counts, write-off approval,
 notifications, CSV reports, history with reversal, activity log, dashboard.
