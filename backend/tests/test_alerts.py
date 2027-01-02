@@ -9,7 +9,7 @@ def outbox(monkeypatch):
     sent = []
     monkeypatch.setattr(get_settings(), "brevo_api_key", "test-key")
     monkeypatch.setattr(get_settings(), "alert_from_email", "alerts@example.com")
-    monkeypatch.setattr(email, "send", lambda to, subject, text: sent.append((to, subject, text)))
+    monkeypatch.setattr(email, "send", lambda to, subject, text, html: sent.append((to, subject, text, html)))
     return sent
 
 
@@ -24,7 +24,7 @@ def test_one_email_each_time_a_product_runs_low(org, outbox):
     assert outbox == []
     move(org, "dispatch", "60")  # 40 left, reorder at 50
     move(org, "dispatch", "5")
-    assert len(outbox) == 1 and outbox[0][0] == [org.email] and "Rice" in outbox[0][2]
+    assert len(outbox) == 1 and outbox[0][0] == [org.email] and "Rice" in outbox[0][2] and "<b>Rice</b>" in outbox[0][3]
     move(org, "receive", "100")
     move(org, "dispatch", "100")
     assert len(outbox) == 2

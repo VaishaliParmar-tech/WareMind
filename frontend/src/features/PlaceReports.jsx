@@ -9,11 +9,9 @@ import { usePlaces } from './places'
 import { round, Used } from './SpaceUse'
 
 const name = (title, row) => (
-  <span className="inline-block">
-    <span className="flex flex-wrap items-center gap-2 font-medium">{title}{!row.is_active && status('inactive')}</span>
-    {!row.is_default && <span className="block text-sm text-muted">{row.code}</span>}
-  </span>
+  <span className="flex flex-wrap items-center gap-2 font-medium">{title}{!row.is_active && status('inactive')}</span>
 )
+const codeColumn = (hidden) => ({ key: 'code', label: 'Code', render: (r) => (hidden(r) ? '—' : <span className="whitespace-nowrap">{r.code}</span>) })
 
 const Add = ({ to, children }) => <Link className="btn mb-4" to={to}><Plus size={17} aria-hidden="true" />{children}</Link>
 
@@ -23,7 +21,8 @@ export function WarehouseReport() {
   const { loading, warehouses, taken, allocated } = usePlaces()
   const size = (w, value) => (w.capacity == null ? '—' : qty(value))
   const columns = [
-    { key: 'name', label: 'Warehouse', render: (w) => name(<Link className="link" to={`locations?warehouse=${w.id}`}>{w.name}</Link>, w) },
+    { key: 'name', label: 'Warehouse', render: (w) => name(<Link className="link" to={`${w.id}`}>{w.name}</Link>, w) },
+    codeColumn((w) => w.is_default),
     { key: 'capacity', label: 'Capacity', numeric: true, render: (w) => (w.capacity == null ? 'Unlimited' : qty(w.capacity)) },
     { key: 'allocated', label: 'Allocated', numeric: true, render: (w) => size(w, allocated(w)) },
     { key: 'used', label: 'Used', numeric: true, render: (w) => qty(taken(w)) },
@@ -71,7 +70,8 @@ function locationColumns({ warehouses, used }, manage, open) {
         fixed={home(l)?.capacity != null && l.is_main} />}
     </div>)
   return [
-    { key: 'name', label: 'Location', render: (l) => name(l.name, { ...l, is_default: home(l)?.is_default }) },
+    { key: 'name', label: 'Location', render: (l) => name(<Link className="link" to={`${l.id}`}>{l.name}</Link>, l) },
+    codeColumn((l) => home(l)?.is_default),
     { key: 'warehouse', label: 'Warehouse', render: (l) => home(l)?.name },
     { key: 'capacity', label: 'Capacity', numeric: true, render: (l) => (l.capacity == null ? (home(l)?.is_default ? 'Unlimited' : '—') : qty(l.capacity)) },
     { key: 'used', label: 'Used', numeric: true, render: (l) => <Used used={used(l.id)} size={l.capacity == null ? null : Number(l.capacity)} location={l.id} /> },

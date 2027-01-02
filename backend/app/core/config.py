@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     allow_registration: bool = True  # set to false to stop new companies signing up
     brevo_api_key: str = ""  # both empty: low-stock emails are off
     alert_from_email: str = ""  # a sender verified in Brevo
+    render_external_url: str = ""  # set by Render; used for the button in emails
     static_dir: str = str(Path(__file__).resolve().parents[3] / "frontend" / "dist")
 
     @field_validator("database_url")

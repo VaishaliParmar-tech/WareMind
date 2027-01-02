@@ -31,7 +31,7 @@ export default function LineItems({ lines, setLines, products = [], price, sugge
             <input aria-label="Quantity" className="input min-w-0 flex-1 text-right sm:w-24 sm:flex-none" required type="number" min="0.0001" step="any" placeholder="Qty"
               value={line.quantity} onChange={(e) => set(i, { quantity: e.target.value })} />
             {unit && <span className="w-9 text-sm text-muted">{unit}</span>}
-            {price && <span className="text-muted" aria-hidden="true">₹</span>}
+            {price && <span className="text-muted" aria-hidden="true">Rs</span>}
             {price && <input aria-label={price} title={price} className="input min-w-0 flex-1 text-right sm:w-32 sm:flex-none" type="number" min="0" step="any" placeholder={price}
               value={line.unit_price} onChange={(e) => set(i, { unit_price: e.target.value })} />}
             {lines.length > 1 && <button type="button" aria-label="Remove line" className="btn-light" onClick={() => setLines(lines.filter((_, n) => n !== i))}>✕</button>}

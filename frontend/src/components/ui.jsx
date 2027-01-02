@@ -33,7 +33,7 @@ export function Highlights({ page, picked, onPick }) {
         return (
           <Tag key={item.label} className="figure" aria-label={clickable ? `Show ${item.label}` : undefined}
             {...(clickable ? { type: 'button', 'aria-pressed': on, onClick: () => onPick(on ? '' : item.status) } : {})}>
-            <b>{item.money && '₹'}<Figure value={item.value} /></b>
+            <b>{item.money && 'Rs '}<Figure value={item.value} /></b>
             <span>{item.label}</span>
           </Tag>
         )
@@ -42,7 +42,7 @@ export function Highlights({ page, picked, onPick }) {
   )
 }
 
-export const money = (n) => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+export const money = (n) => `Rs ${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
 /** Sum of the priced lines, or null when no line has a price. */
 export const orderTotal = (lines) => {
   const priced = lines.filter((l) => l.unit_price != null)

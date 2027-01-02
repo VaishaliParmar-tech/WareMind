@@ -17,5 +17,5 @@ export function usePlaces() {
   }
   /** Capacity set aside for added locations (everything outside the main one). */
   const allocated = (warehouse) => round(of(warehouse).reduce((sum, l) => sum + (l.is_main || !l.is_active ? 0 : Number(l.capacity ?? 0)), 0))
-  return { loading: q.isPending, warehouses, locations, used, taken, spare, allocated }
+  return { loading: q.isPending, fetching: q.isFetching, warehouses, locations, used, taken, spare, allocated }
 }

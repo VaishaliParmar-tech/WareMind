@@ -8,10 +8,10 @@ export default function CreateForm(props) {
 }
 
 /** The same fields add a record (POST) or edit one (PATCH with `initial` values). */
-export function Fields({ path, fields, transform = (v) => v, method = 'POST', initial, onDone }) {
+export function Fields({ path, fields, transform = (v) => v, method = 'POST', initial, onDone, hint }) {
   const empty = Object.fromEntries(fields.map((f) => [f.name, '']))
   const [values, setValues] = useState(initial ? () => Object.fromEntries(fields.map((f) => [f.name, initial[f.name] ?? ''])) : empty)
-  const save = usePost(() => (onDone ? onDone() : setValues(empty)))
+  const save = usePost((data) => (onDone ? onDone(data) : setValues(empty)))
   const submit = (e) => {
     e.preventDefault()
     // Adding skips blank fields; editing sends them as null so a value can be cleared.
@@ -24,7 +24,7 @@ export function Fields({ path, fields, transform = (v) => v, method = 'POST', in
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {fields.map((f) => {
-          const props = { className: 'input', value: values[f.name], required: !f.optional,
+          const props = { className: 'input', value: values[f.name], required: !f.optional, placeholder: f.placeholder,
             onChange: (e) => { setValues({ ...values, [f.name]: e.target.value }) } }
           return (
             <Field key={f.name} label={f.optional ? `${f.label} (optional)` : f.label}>
@@ -36,6 +36,7 @@ export function Fields({ path, fields, transform = (v) => v, method = 'POST', in
           )
         })}
       </div>
+      {hint?.(values)}
       <ErrorText error={save.error} />
       <div className="flex items-center gap-3">
         <button className="btn" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>

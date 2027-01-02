@@ -52,3 +52,16 @@ def test_product_gets_a_sku_and_a_usual_place(org):
     assert org.post("/api/products", {"name": "Oil", "unit_id": unit, "location_id": 999999}).status_code == 404
     preview = org.get("/api/reports/stock-summary?preview=true").json()
     assert {row["sku"] for row in preview["rows"]} >= {"SKU-0001", "SKU-0002"}
+
+
+def test_codes_can_be_edited_and_the_next_sku_is_shown(org):
+    wh = org.post("/api/warehouses", {"name": "One", "capacity": "100"}).json()["id"]
+    place = org.post("/api/locations", {"warehouse_id": wh, "name": "A", "capacity": "10"}).json()["id"]
+    edit = lambda path, body: org.client.patch(path, json=body, headers=org.headers)
+    assert edit(f"/api/warehouses/{wh}", {"code": "guj"}).status_code == 200
+    assert edit(f"/api/locations/{place}", {"code": "dock"}).status_code == 200
+    data = org.get("/api/lookups").json()
+    assert "GUJ" in {w["code"] for w in data["warehouses"]} and "DOCK" in {x["code"] for x in data["locations"]}
+    other = org.post("/api/warehouses", {"name": "Two", "capacity": "5"}).json()["id"]
+    assert edit(f"/api/warehouses/{other}", {"code": "guj"}).status_code == 409
+    assert org.get("/api/products/next-sku").json() == {"sku": "SKU-0001"}

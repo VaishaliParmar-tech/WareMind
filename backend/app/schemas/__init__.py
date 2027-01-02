@@ -131,6 +131,7 @@ class Toggle(BaseModel):
 
 
 class WarehouseEdit(BaseModel):
+    code: Code | None = None
     name: Name | None = None
     address: str | None = Field(None, max_length=300)
     capacity: Qty | None = None
@@ -138,6 +139,7 @@ class WarehouseEdit(BaseModel):
 
 
 class LocationEdit(BaseModel):
+    code: Code | None = None
     name: Name | None = None
     capacity: Amount | None = None
     is_active: bool | None = None

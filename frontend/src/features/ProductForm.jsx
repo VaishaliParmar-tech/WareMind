@@ -9,13 +9,14 @@ import { activeLocations, defaultLocation } from './options'
 const BASIC = ['name', 'unit_id', 'category', 'barcode', 'reorder_point', 'unit_cost', 'space_per_unit']
 const FIELDS = [
   ['name', 'Name'], ['unit_id', 'Unit'], ['category', 'Category (optional)'], ['barcode', 'Barcode (optional)'],
-  ['reorder_point', 'Reorder at (optional)', 'number'], ['unit_cost', 'Unit cost (₹, optional)', 'number'],
+  ['reorder_point', 'Reorder at (optional)', 'number'], ['unit_cost', 'Unit cost (Rs, optional)', 'number'],
   ['space_per_unit', 'Space per unit (1 if blank)', 'number'],
 ]
 
-function BasicInfo({ values, set, units }) {
+function BasicInfo({ values, set, units, sku }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      <Field label="SKU (made for you)"><input className="input" value={sku} readOnly disabled /></Field>
       {FIELDS.map(([name, label, type]) => {
         const props = { className: 'input', value: values[name], required: name === 'name' || name === 'unit_id', onChange: (e) => set(name, e.target.value) }
         return (
@@ -44,6 +45,7 @@ function ProductForm({ row }) {
   const [values, setValues] = useState(() => Object.fromEntries(BASIC.map((k) => [k, row?.[k] ?? ''])))
   const [chosen, setChosen] = useState(row?.location_id ? String(row.location_id) : null)
   const location = chosen ?? defaultLocation(lookups)
+  const next = useGet('/products/next-sku', { enabled: !row, staleTime: 0, gcTime: 0, placeholderData: undefined })
   const save = usePost(() => navigate('/products'))
   const submit = (e) => {
     e.preventDefault()
@@ -54,7 +56,7 @@ function ProductForm({ row }) {
     <form onSubmit={submit} onInvalidCapture={() => setTab('basic')} className="max-w-3xl">
       <div className="tabs" role="tablist" aria-label="Product details">{tabButton('basic', 'Basic info')}{tabButton('place', 'Warehouse')}</div>
       <div className="box space-y-4 p-4">
-        <div hidden={tab !== 'basic'}><BasicInfo values={values} set={(k, v) => setValues({ ...values, [k]: v })} units={lookups?.units ?? []} /></div>
+        <div hidden={tab !== 'basic'}><BasicInfo values={values} set={(k, v) => setValues({ ...values, [k]: v })} units={lookups?.units ?? []} sku={row?.sku ?? next.data?.sku ?? ''} /></div>
         <div hidden={tab !== 'place'} className="space-y-3">
           <p className="text-sm text-muted">Optional. Stock actions and transfers start from this place when you pick this product.</p>
           <div className="grid gap-3 sm:grid-cols-2"><PlacePicker locations={activeLocations(lookups)} value={location} onChange={setChosen} /></div>
@@ -77,7 +79,7 @@ function Frame({ title, note, children }) {
 }
 
 export function NewProduct() {
-  return <Frame title="Add product" note="The SKU (SKU-0001, SKU-0002 …) is made for you."><ProductForm /></Frame>
+  return <Frame title="Add product"><ProductForm /></Frame>
 }
 
 export function EditProduct() {
@@ -85,5 +87,5 @@ export function EditProduct() {
   const q = useGet(`/products/${id}`, { placeholderData: undefined, staleTime: 0, gcTime: 0 })
   if (q.error) return <Navigate to="/products" replace />
   if (!q.data) return <p className="text-muted">Loading…</p>
-  return <Frame title={`Edit ${q.data.name}`} note={`SKU ${q.data.sku}`}><ProductForm row={q.data} /></Frame>
+  return <Frame title={`Edit ${q.data.name}`}><ProductForm row={q.data} /></Frame>
 }

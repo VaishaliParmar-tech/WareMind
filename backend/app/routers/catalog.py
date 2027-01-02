@@ -75,6 +75,13 @@ def list_products(search: str = Search, category_id: int | None = None, active: 
     return paged(db, q, (Product.name, Product.id), page, size)
 
 
+@router.get("/products/next-sku")
+def next_sku(user=Depends(manage), db: Session = Depends(get_db)):
+    """Shown on the add form. The real one is taken when the product is saved."""
+    return {"sku": rules.next_code(db, Product, "SKU-", Product.organization_id == user.org_id,
+                                   column=Product.sku, width=4)}
+
+
 @router.get("/products/{item_id}")
 def get_product(item_id: int, user=Depends(view), db: Session = Depends(get_db)):
     row = db.execute(

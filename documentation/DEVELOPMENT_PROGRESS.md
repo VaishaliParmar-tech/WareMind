@@ -66,3 +66,4 @@ Forecasting, Stock Detective, What-if Simulator, camera audit, documents, chatbo
 - [x] Warehouse phase 1: correct free capacity, consistent low stock and location counts, warehouse names in lists
 - [x] Design round 1 (Hallmark): flat theme in tokens.css, new Dashboard order, warehouse space drawn to scale
 - [ ] Design round 2: remaining pages and login
+- [x] Preview pages for warehouses and locations, editable codes, read-only SKU, designed low-stock email

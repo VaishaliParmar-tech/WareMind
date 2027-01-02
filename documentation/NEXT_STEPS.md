@@ -1,4 +1,8 @@
-# Next steps (updated 1 Jan 2027)
+# Next steps (updated 3 Jan 2027)
+
+**3 Jan:** saving a warehouse or location opens a read-only preview with Back and Edit; codes have their own column
+and can be edited; SKU shown read-only; no yellow underlines; money written "Rs"; new email design
+(`services/alert_email.py`, not yet seen with the real Brevo service). Waiting for the owner to check it.
 
 **2 Jan:** Warehouses page rebuilt (tabs, report tables, full-page forms, automatic codes). Waiting for the owner to check it.
 
@@ -6,7 +10,7 @@
 (migration 0008, run `alembic upgrade head`), reports read on screen with a Download button.
 
 **2 Jan (evening):** low-stock emails through Brevo (`services/alerts.py`, migration 0009). Off until BREVO_API_KEY
-and ALERT_FROM_EMAIL are set. Not yet tried against the real Brevo service.
+and ALERT_FROM_EMAIL are set. The owner has received an email from the live site.
 
 **Now:** design round 1 is done (theme, sidebar, Dashboard, Warehouses). After the owner has checked it,
 round 2: the other pages and the login page with a real app screenshot. Windows 10/11 run steps are in README (not tested on Windows).

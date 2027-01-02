@@ -19,7 +19,7 @@ function SaleForm({ order, done }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Customer"><input className="input max-w-md" required value={customer} onChange={(e) => setCustomer(e.target.value)} /></Field>
-      <LineItems lines={lines} setLines={setLines} products={products} price="Sell price ₹" />
+      <LineItems lines={lines} setLines={setLines} products={products} price="Sell price (Rs)" />
       <ErrorText error={save.error} />
       <button className="btn" disabled={save.isPending}>{order ? 'Save changes' : 'Save draft order'}</button>
     </form>

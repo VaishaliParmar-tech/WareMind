@@ -1,4 +1,4 @@
-# Database schema (generated from the models; matches migrations 0001-0007)
+# Database schema (generated from the models; matches migrations 0001-0009)
 
 ## organizations
 
@@ -192,6 +192,7 @@
 | space_per_unit | NUMERIC(18, 4) | no |  |
 | unit_cost | NUMERIC(14, 2) | yes |  |
 | is_active | BOOLEAN | no |  |
+| low_alerted | BOOLEAN | no |  |
 | created_at | TIMESTAMP WITH TIME ZONE | no |  |
 
 ## stock_counts
