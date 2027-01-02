@@ -13,7 +13,7 @@ Tailwind (frontend/). It is the owner's portfolio project.
 - Small functions, well structured, cheap for the server. Few API calls.
 - Plain, simple screens that work on phones. All forms share one theme.
 - Build and test one step at a time; explain code so she can defend it in interviews.
-- No AI, chatbot or external integrations until she asks (said 26 Dec 2026). GitHub Actions: later.
+- No AI or chatbot until she asks. Low-stock email (Brevo) was asked for on 2 Jan 2027. CI: .github/workflows/ci.yml.
 - Structure is Warehouse -> Location only. No racks, shelves or bins.
 - Her PC runs Windows 7: she runs the project in GitHub Codespaces.
 - Never use company code or data.
@@ -84,3 +84,6 @@ Warehouse and location codes are made by the server (WH-1, LOC-1) when the reque
 Products (2 Jan): `features/ProductForm.jsx` full page; `products.location_id` is the usual place (null = default) and only
 preselects StockForm. Reports: `features/ReportTable.jsx` shows `?preview=true` (100 rows). CSV import still requires a SKU.
 Low-stock email: `core/email.py` (Brevo), `services/alerts.py` runs after POSTs on stock, orders and extras routers.
+Saving a warehouse or location opens its read-only page (`features/PlacePreview.jsx`) with Back and Edit; codes are editable.
+No yellow underlines (owner, 3 Jan). Money is written "Rs" because her Windows 7 fonts lack the rupee sign.
+Email text and layout: `services/alert_email.py`.

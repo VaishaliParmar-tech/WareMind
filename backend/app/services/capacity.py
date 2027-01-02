@@ -47,7 +47,7 @@ def set_total(db: Session, warehouse: Warehouse, total: Decimal) -> None:
     """Create or resize a warehouse's capacity. The difference goes to or comes from the main location."""
     locations = locations_of(db, warehouse)
     if warehouse.capacity is None:  # first time: everything starts in the main location
-        main = next((loc for loc in locations if loc.code == "MAIN"), None)
+        main = next((loc for loc in locations if loc.is_main or loc.code == "MAIN"), None)
         if not main:
             main = Location(organization_id=warehouse.organization_id, warehouse_id=warehouse.id, code="MAIN",
                             name="Main location")

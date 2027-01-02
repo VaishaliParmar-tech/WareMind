@@ -12,10 +12,10 @@ def enabled() -> bool:
     return bool(s.brevo_api_key and s.alert_from_email)
 
 
-def send(to: list[str], subject: str, text: str) -> None:
+def send(to: list[str], subject: str, text: str, html: str) -> None:
     """Raises if Brevo does not accept the message. One message each, so people do not see each other's address."""
     s = get_settings()
-    body = {"sender": {"name": "WareMind", "email": s.alert_from_email}, "subject": subject, "textContent": text,
+    body = {"sender": {"name": "WareMind", "email": s.alert_from_email}, "subject": subject, "textContent": text, "htmlContent": html,
             "messageVersions": [{"to": [{"email": address}]} for address in to]}
     request = urllib.request.Request(URL, json.dumps(body).encode(), {
         "api-key": s.brevo_api_key, "content-type": "application/json", "accept": "application/json"})

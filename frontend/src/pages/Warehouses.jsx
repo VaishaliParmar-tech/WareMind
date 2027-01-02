@@ -2,6 +2,7 @@ import { NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { Highlights, PageHeader } from '../components/ui'
 import { useAuth } from '../features/auth'
 import { EditLocation, EditWarehouse, NewLocation, NewWarehouse } from '../features/PlaceForms'
+import { LocationPreview, WarehousePreview } from '../features/PlacePreview'
 import { LocationReport, WarehouseReport } from '../features/PlaceReports'
 
 /** Title, four figures, then the two tabs. */
@@ -27,6 +28,8 @@ export default function Warehouses() {
         <Route index element={<WarehouseReport />} />
         <Route path="locations" element={<LocationReport />} />
       </Route>
+      <Route path=":id" element={<WarehousePreview />} />
+      <Route path="locations/:id" element={<LocationPreview />} />
       {manage && <>
         <Route path="new" element={<NewWarehouse />} />
         <Route path=":id/edit" element={<EditWarehouse />} />

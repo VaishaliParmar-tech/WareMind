@@ -7,9 +7,12 @@ import { usePlaces } from './places'
 const plain = (value) => (value == null ? value : Number(value))
 const text = { name: 'name', label: 'Name' }
 const address = { name: 'address', label: 'Address', optional: true }
+const code = { name: 'code', label: 'Code' }
+/** The code the server would make if the box is left empty. */
+const nextCode = (prefix, rows) => prefix + (Math.max(0, ...rows.map((r) => Number(new RegExp(`^${prefix}(\\d+)$`).exec(r.code)?.[1] ?? 0))) + 1)
 
 /** A whole page for one form. Saving goes back to the list. */
-function FormPage({ title, note, back, backLabel, children, ...form }) {
+function FormPage({ title, note, back, backLabel, done, children, ...form }) {
   const navigate = useNavigate()
   return (
     <>
@@ -17,29 +20,37 @@ function FormPage({ title, note, back, backLabel, children, ...form }) {
       <PageHeader title={title} note={note} />
       <div className="box max-w-3xl space-y-4 p-4">
         {children}
-        <Fields {...form} onDone={() => navigate(back)} />
+        <Fields {...form} onDone={(saved) => navigate(done(saved))} />
       </div>
     </>
   )
 }
 
 export function NewWarehouse() {
+  const { warehouses } = usePlaces()
   return (
-    <FormPage title="Add warehouse" note="The code (WH-1, WH-2 …) is made for you." back="/warehouses" backLabel="Back to warehouses"
-      path="/warehouses" fields={[text, { name: 'capacity', label: 'Total capacity', type: 'number' }, address]} />
+    <FormPage title="Add warehouse" note="Leave the code empty to have it made for you." back="/warehouses" backLabel="Back to warehouses"
+      done={(saved) => `/warehouses/${saved.id}`} path="/warehouses"
+      fields={[text, { ...code, optional: true, placeholder: nextCode('WH-', warehouses) }, { name: 'capacity', label: 'Total capacity', type: 'number' }, address]} />
   )
 }
 
 export function NewLocation() {
-  const { warehouses, spare } = usePlaces()
+  const { warehouses, locations, spare } = usePlaces()
   const own = warehouses.filter((w) => w.is_active && !w.is_default) // the default one cannot get more locations
+  /** Only the chosen warehouse's free space is shown. */
+  const hint = ({ warehouse_id: id }) => {
+    const w = own.find((x) => x.id === Number(id))
+    if (!w) return null
+    const next = nextCode('LOC-', locations.filter((l) => l.warehouse_id === w.id))
+    return <p className="text-sm text-muted">{w.capacity != null && `A new location in ${w.name} can take up to ${qty(spare(w))}. `}An empty code becomes {next}.</p>
+  }
   return (
-    <FormPage title="Add location" note="The code (LOC-1, LOC-2 …) is made for you." back="/warehouses/locations" backLabel="Back to locations"
-      path="/locations" fields={[{ name: 'warehouse_id', label: 'Warehouse', options: own.map((w) => [w.id, w.name]) },
-        text, { name: 'capacity', label: 'Capacity', type: 'number' }]}>
+    <FormPage title="Add location" note="Leave the code empty to have it made for you." back="/warehouses/locations" backLabel="Back to locations"
+      done={(saved) => `/warehouses/locations/${saved.id}`} path="/locations" hint={hint}
+      fields={[{ name: 'warehouse_id', label: 'Warehouse', options: own.map((w) => [w.id, w.name]) },
+        text, { ...code, optional: true }, { name: 'capacity', label: 'Capacity', type: 'number' }]}>
       {own.length === 0 && <p>Add a warehouse first.</p>}
-      {own.filter((w) => w.capacity != null).map((w) => (
-        <p key={w.id} className="text-sm text-muted">{w.name}: a new location can take up to {qty(spare(w))}.</p>))}
     </FormPage>
   )
 }
@@ -50,9 +61,9 @@ export function EditWarehouse() {
   const row = warehouses.find((w) => w.id === id)
   if (!row) return loading ? <p className="text-muted">Loading…</p> : <Navigate to="/warehouses" replace />
   return (
-    <FormPage title={`Edit ${row.name}`} note={`Code ${row.code}`} back="/warehouses" backLabel="Back to warehouses"
+    <FormPage title={`Edit ${row.name}`} back={`/warehouses/${id}`} backLabel="Back" done={() => `/warehouses/${id}`}
       path={`/warehouses/${id}`} method="PATCH" initial={{ ...row, capacity: plain(row.capacity) }}
-      fields={[text, { name: 'capacity', label: 'Total capacity', type: 'number', optional: row.capacity == null }, address]} />
+      fields={[text, code, { name: 'capacity', label: 'Total capacity', type: 'number', optional: row.capacity == null }, address]} />
   )
 }
 
@@ -65,9 +76,9 @@ export function EditLocation() {
   if (!home) return loading ? <p className="text-muted">Loading…</p> : <Navigate to="/warehouses/locations" replace />
   const sized = home.capacity != null && !row.is_main
   return (
-    <FormPage title={`Edit ${row.name}`} note={`${home.name}, code ${row.code}`} back="/warehouses/locations" backLabel="Back to locations"
+    <FormPage title={`Edit ${row.name}`} note={home.name} back={`/warehouses/locations/${id}`} backLabel="Back" done={() => `/warehouses/locations/${id}`}
       path={`/locations/${id}`} method="PATCH" initial={{ ...row, capacity: plain(row.capacity) }}
-      fields={sized ? [text, { name: 'capacity', label: 'Capacity', type: 'number' }] : [text]}>
+      fields={sized ? [text, code, { name: 'capacity', label: 'Capacity', type: 'number' }] : [text, code]}>
       {row.is_main && home.capacity != null && <p className="text-sm text-muted">To change the main location&apos;s space, edit the warehouse&apos;s total capacity.</p>}
     </FormPage>
   )

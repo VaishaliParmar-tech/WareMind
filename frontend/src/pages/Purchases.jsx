@@ -33,7 +33,7 @@ function PurchaseForm({ lookups, order, done }) {
         </select></Field>
         <Field label="Expected date"><input className="input" type="date" value={expected} onChange={(e) => setExpected(e.target.value)} /></Field>
       </div>
-      <LineItems lines={lines} setLines={setLines} products={lookups?.products} price="Buy price ₹" suggestCost />
+      <LineItems lines={lines} setLines={setLines} products={lookups?.products} price="Buy price (Rs)" suggestCost />
       <ErrorText error={save.error} />
       <button className="btn" disabled={save.isPending}>{order ? 'Save changes' : 'Save draft order'}</button>
     </form>

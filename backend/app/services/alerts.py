@@ -6,8 +6,10 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from ..core import email
+from ..core.config import get_settings
 from ..core.database import SessionLocal
 from ..models import Permission, Product, Role, User, role_permissions, user_roles
+from . import alert_email
 from .reports import low_stock_query
 
 log = logging.getLogger("waremind")
@@ -53,10 +55,9 @@ def check_low_stock(db: Session, org_id: int) -> None:
     if not found:
         return
     rows = db.execute(low_stock_query(org_id).where(Product.id.in_([p.id for p in found]))).all()
-    lines = [f"- {r.name} ({r.sku}): {float(r.available):g} available, reorder at {float(r.reorder_point):g}" for r in rows]
     try:
-        email.send(_recipients(db, org_id), f"Low stock: {len(found)} product(s)",
-                   "These products need restocking:\n\n" + "\n".join(lines))
+        email.send(_recipients(db, org_id), f"Low stock: {len(rows)} product{'s' if len(rows) != 1 else ''} to restock",
+                   alert_email.text(rows), alert_email.html(rows, get_settings().render_external_url))
     except Exception as error:  # the next stock change tries again
         log.warning("low-stock email not sent: %s", getattr(error, "code", error))
         db.execute(update(Product).where(Product.id.in_([p.id for p in found])).values(low_alerted=False))
